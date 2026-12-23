@@ -1,0 +1,73 @@
+{% macro amount(value, money) %}{{ money ? 'S/ ' }}{{ value|number_format(money and value != value|round ? 2 : 0, '.', ',') }}{% endmacro %}
+{% if reports is defined and (reports.tiles or reports.months or reports.rankings) %}
+<section id="workspace-reports" class="dashboard" aria-label="Reportes">
+    <div class="dashboard-tiles">
+        {% for tile in reports.tiles %}
+        <div class="dashboard-card">
+            <h3>{{ tile.label }}</h3>
+            <p class="dashboard-value">{{ _self.amount(tile.value, tile.money) }}</p>
+            <p class="dashboard-note">{{ tile.note }}</p>
+        </div>
+        {% endfor %}
+    </div>
+    {% if reports.months %}
+    {% set columns = reports.months.columns %}
+    <div class="dashboard-card">
+        <h3>Monto de pedidos por mes</h3>
+        {% if columns %}
+        <p class="dashboard-note">Según la fecha de entrega, de {{ columns|first.label }} a {{ columns|last.label }}</p>
+        {% set top = reports.months.ticks|last %}
+        <div class="dashboard-plot">
+            {% for tick in reports.months.ticks %}
+            <span class="dashboard-tick" style="bottom: {{ (tick / top * 100)|round(2) }}%"><span>{{ tick|number_format(0, '.', ',') }}</span></span>
+            {% endfor %}
+            <ul class="dashboard-columns">
+                {% for column in columns %}
+                {% set detail = column.label ~ ': ' ~ _self.amount(column.amount, true) ~ ' (' ~ column.orders ~ (column.orders == 1 ? ' pedido)' : ' pedidos)') %}
+                <li tabindex="0" aria-label="{{ detail }}">
+                    <span class="dashboard-column" style="height: {{ (column.amount / top * 100)|round(2) }}%"></span>
+                    <span class="dashboard-tooltip" aria-hidden="true">{{ detail }}</span>
+                    <span class="dashboard-month" aria-hidden="true">{{ column.label|split(' ')|first }}<br>{{ column.label|split(' ')|last }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        <details class="dashboard-data">
+            <summary>Ver datos en tabla</summary>
+            <table>
+                <thead><tr><th scope="col">Mes</th><th scope="col">Pedidos</th><th scope="col">Monto</th></tr></thead>
+                <tbody>
+                    {% for column in columns %}
+                    <tr><td>{{ column.label }}</td><td>{{ column.orders }}</td><td>{{ _self.amount(column.amount, true) }}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </details>
+        {% else %}
+        <p class="dashboard-empty">No hay datos para mostrar.</p>
+        {% endif %}
+    </div>
+    {% endif %}
+    <div class="dashboard-grid">
+        {% for ranking in reports.rankings %}
+        {% set top = ranking.rows ? max(ranking.rows|map(row => row.value)) : 0 %}
+        <div class="dashboard-card">
+            <h3>{{ ranking.title }}</h3>
+            <p class="dashboard-note">{{ ranking.note }}</p>
+            {% if top > 0 %}
+            <ul class="dashboard-bars">
+                {% for row in ranking.rows %}
+                <li>
+                    <span class="dashboard-label">{{ row.label }}</span>
+                    <span class="dashboard-track"><span class="dashboard-bar" style="--share: {{ (row.value / top)|round(4) }}"></span><span class="dashboard-amount">{{ _self.amount(row.value, ranking.money) }}</span></span>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="dashboard-empty">No hay datos para mostrar.</p>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}

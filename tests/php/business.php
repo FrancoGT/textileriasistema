@@ -19,6 +19,7 @@ use App\Http\MaintenanceInputResolver;
 use App\Report\OrderDocumentRtf;
 use App\Report\OrderReportPdf;
 use App\Repository\DbalCatalogRepository;
+use App\Repository\DbalDashboardRepository;
 use App\Repository\DbalDispatchRepository;
 use App\Repository\DbalOrderRepository;
 use App\Repository\DbalPayableRepository;
@@ -28,9 +29,11 @@ use App\Repository\DbalPurchaseRepository;
 use App\Repository\DbalReceivableRepository;
 use App\Repository\DbalSalesOrderRepository;
 use App\Repository\DbalWorkRepository;
+use App\Repository\ModulePermissionRepository;
 use App\Repository\TransactionalTables;
 use App\Security\ModulePermission;
 use App\Service\Boards;
+use App\Service\DashboardService;
 use App\Service\DispatchService;
 use App\Service\OrderDocumentService;
 use App\Service\PayableService;
@@ -448,6 +451,56 @@ try {
         $detail = $list(Request::create('/ERP2020.php', 'POST'), $post(['_token' => $session->token('order_documents'), 'Boton0' => 'Detalle', 'pcCodPed' => '000004']));
         $same(true, str_contains((string) $detail->getContent(), '/ERP2020/000004.rtf'));
         $same('application/rtf', $list->document('ERP2020', '000004')->headers->get('Content-Type'));
+    };
+
+    $cases['the start page reports follow the orders and the permissions of the user'] = static function () use ($same, $connection, $twig): void {
+        foreach (['E01CPED', 'E01DPED', 'E02DCOM', 'E01PPROD', 'E01CCOM', 'E01MINS', 'E01MPRV'] as $table) {
+            $connection->executeStatement('DELETE FROM '.$table);
+        }
+        $allowed = new class implements ModulePermissionRepository {
+            /** @var list<string> */
+            public array $options = [];
+
+            public function allows(string $user, string $option): bool
+            {
+                return \in_array($option, $this->options, true);
+            }
+        };
+        $service = new DashboardService(new DbalDashboardRepository($connection), $allowed);
+        $today = new DateTimeImmutable('2026-12-22');
+        $html = static fn (array $reports): string => $twig->render('_dashboard.html.twig', ['reports' => $reports]);
+        $same('', trim($html($service->reports('0001', $today))));
+        $allowed->options = ['ERP2010', 'ERP4000', 'ERP7010'];
+        $same(true, str_contains($html($service->reports('0001', $today)), 'No hay datos para mostrar.'));
+
+        // Order, total, delivery date, planning, production, delivery, process and status of its line.
+        foreach ([['000001', 100, '2026-12-01', 'I', 'P', 'A', 'I', 'P'], ['000002', 200, '2026-12-22', 'C', 'P', 'A', 'B', 'E'],
+            ['000003', 400, '2027-01-05', 'C', 'P', 'A', 'E', 'E'], ['000004', 800, '2026-11-01', 'C', 'E', 'A', 'E', 'E'],
+            ['000005', 1600, '2025-01-31', 'C', 'E', 'I', 'E', 'E']] as [$code, $total, $date, $planning, $production, $delivery, $stage, $line]) {
+            $connection->insert('E01CPED', ['CCODPED' => $code, 'NTOTAL' => $total, 'DFECLIS' => $date, 'CESTADOPL' => $planning, 'CESTADOPR' => $production, 'CESTADO' => $delivery]);
+            $connection->insert('E01DPED', ['CCODPED' => $code, 'CCODPROD' => '000001', 'NCANT' => 5, 'CPROCESO' => $stage, 'CESTADOPR' => $line]);
+        }
+        $connection->insert('E01MINS', ['cCodIns' => '000001', 'nPrecio' => '2.50']);
+        $connection->insert('E01MPRV', ['cCodPrv' => '000001', 'cNombre' => 'PROVEEDOR <UNO>', 'cNroDni' => '', 'cTipPer' => 'A', 'cNroRuc' => '',
+            'cDirecc' => '', 'dFecNac' => '2000-01-01', 'cEstado' => 'A', 'mDatos' => '', 'cCodUsu' => '9999']);
+        foreach (['000001' => 'A', '000002' => 'I'] as $code => $status) {
+            $connection->insert('E01CCOM', ['cCodCom' => $code, 'cCodPrv' => '000001', 'cEstado' => $status, 'CCODUSU' => '9999', 'cCodBan' => '']);
+            $connection->insert('E02DCOM', ['CCODCOM' => $code, 'CCODINS' => '000001', 'NCANT' => 3]);
+        }
+        $reports = $service->reports('0001', $today);
+        $same([4, 2, 1500.0, 7.5], array_column($reports['tiles'], 'value'));
+        $same([1, 2, 1, 1], array_column($reports['rankings'][0]['rows'], 'value'));
+        $same([5, 0, 5, 0, 0, 0], array_column($reports['rankings'][1]['rows'], 'value'));
+        $same([['label' => 'CHOMPA', 'value' => 25.0]], $reports['rankings'][2]['rows']);
+        $same([12, 'Feb 2026', 'Ene 2027'], [\count($reports['months']['columns']), $reports['months']['columns'][0]['label'], $reports['months']['columns'][11]['label']]);
+        $same([800.0, 300.0, 400.0], array_column(\array_slice($reports['months']['columns'], -3), 'amount'));
+        $same([0.0, 200.0, 400.0, 600.0, 800.0], $reports['months']['ticks']);
+        $page = $html($reports);
+        $same(true, str_contains($page, 'S/ 7.50') && str_contains($page, 'PROVEEDOR &lt;UNO&gt;') && str_contains($page, 'Dic 2026: S/ 300 (2 pedidos)'));
+
+        $allowed->options = ['ERP4000'];
+        $reports = $service->reports('0001', $today);
+        $same([[], null, ['Producción por proceso']], [$reports['tiles'], $reports['months'], array_column($reports['rankings'], 'title')]);
     };
 
     foreach ($cases as $name => $case) {

@@ -104,6 +104,7 @@
     const title = document.getElementById('workspace-title');
     const status = document.getElementById('workspace-status');
     const welcome = document.getElementById('workspace-welcome');
+    let reports = document.getElementById('workspace-reports');
     const links = [...document.querySelectorAll('.menu-group a'), ...document.querySelectorAll('.user-account-link')];
     const userToggle = document.getElementById('user-toggle');
     const userPanel = document.getElementById('user-panel');
@@ -161,6 +162,7 @@
         finishNavigation();
         finishNavigation = window.ErpFeedback?.start(link, 'Cargando módulo. Espere un momento…') || (() => {});
         welcome.hidden = true;
+        if (reports) reports.hidden = true;
         frame.hidden = false;
         frame.setAttribute('aria-busy', 'true');
         title.textContent = link.textContent.trim();
@@ -186,6 +188,14 @@
         if (/\/Mnu0000\.php$/.test(path)) {
             frame.hidden = true;
             welcome.hidden = false;
+            // The frame has just loaded the start page, so its reports include the changes made in the module.
+            const updated = page.getElementById('workspace-reports');
+            if (reports && updated) {
+                const fresh = document.importNode(updated, true);
+                reports.replaceWith(fresh);
+                reports = fresh;
+            }
+            if (reports) reports.hidden = false;
             title.textContent = 'Inicio';
             status.textContent = '';
             links.forEach(link => link.removeAttribute('aria-current'));

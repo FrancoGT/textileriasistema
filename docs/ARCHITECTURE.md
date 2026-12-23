@@ -43,6 +43,7 @@ Dependencies go in one direction: `Controller` to `Service` to the interfaces of
 | Screens | Controller | Service |
 | --- | --- | --- |
 | ERP1000 to ERP1094 | one controller per maintenance screen | the service with the same name |
+| Mnu0000 (menu and reports) | `MenuController` | `DashboardService` |
 | ERP2010 | `SalesOrderController` | `SalesOrderService` |
 | ERP2020, `/{screen}/{order}.rtf` | `OrderDocumentController` | `OrderDocumentService` |
 | ERP3000, ERP3010, ERP3020 | `PlanningController` | `PlanningService` |
