@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Repository;
 
-use App\Maintenance\MachineData;
+use App\Dto\MachineData;
 use Doctrine\DBAL\Connection;
 
 final class DbalMachineRepository implements MachineRepository

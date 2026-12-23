@@ -4,31 +4,28 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Dto\OrderBoard;
 use App\Http\MaintenanceInput;
 use App\Http\MaintenanceInputResolver;
+use App\Service\Boards;
+use App\Service\ProductionService;
 use App\Session\ErpSession;
-use App\Session\MaintenanceFormState;
-use App\Production\Boards;
-use App\Production\OrderBoard;
-use App\Production\ProductionService;
 use App\View\ErpView;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
-use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 
-final class ProductionController
+final class ProductionController extends AbstractScreenController
 {
-    private const MENU = '/Mnu0000.php?Id=1000';
-
     public function __construct(
         private readonly ProductionService $production,
         private readonly Boards $boards,
-        private readonly ErpSession $session,
-        private readonly ErpView $views,
+        ErpSession $session,
+        ErpView $views,
     ) {
+        parent::__construct($session, $views);
     }
 
     #[Route('/{screen}.php', name: 'app_production', requirements: ['screen' => 'ERP4000|ERP4060|ERP4070'], methods: ['GET', 'POST'])]
@@ -36,15 +33,12 @@ final class ProductionController
     {
         $user = $this->session->user();
         if ('' === $user) {
-            return new RedirectResponse('/index.php');
+            return $this->redirectToLogin();
         }
         $board = $this->boards->production($screen);
-        $form = new MaintenanceFormState($this->session, 'production_'.$screen);
-        if ($request->isMethod('POST') && !$form->isValidToken($input->value('_token'))) {
-            throw new AccessDeniedHttpException('El formulario ha vencido. Recargue la página.');
-        }
+        $form = $this->openForm($request, $input, 'production_'.$screen);
         if ('Salir' === $input->action) {
-            return new RedirectResponse(self::MENU);
+            return new RedirectResponse(self::MODULE_MENU);
         }
         $data = ['screen' => $screen, 'title' => $board->title, 'canOpen' => $board->canOpen,
             'maintenanceToken' => $form->token(), 'maintenanceMessage' => $form->takeFlash()];
@@ -87,16 +81,13 @@ final class ProductionController
     {
         $user = $this->session->user();
         if ('' === $user) {
-            return new RedirectResponse('/index.php');
+            return $this->redirectToLogin();
         }
         $board = $this->boards->stage($screen);
-        $form = new MaintenanceFormState($this->session, 'production_'.$screen);
-        if ($request->isMethod('POST') && !$form->isValidToken($input->value('_token'))) {
-            throw new AccessDeniedHttpException('El formulario ha vencido. Recargue la página.');
-        }
+        $form = $this->openForm($request, $input, 'production_'.$screen);
         // The only button of the report is Cancelar, which goes back to the menu.
         if ('' !== $input->action) {
-            return new RedirectResponse(self::MENU);
+            return new RedirectResponse(self::MODULE_MENU);
         }
         $lines = $this->production->stageLines($user, $board);
 

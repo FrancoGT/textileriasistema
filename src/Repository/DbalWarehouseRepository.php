@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Repository;
 
-use App\Maintenance\WarehouseData;
+use App\Dto\WarehouseData;
 use Doctrine\DBAL\Connection;
 
 final class DbalWarehouseRepository implements WarehouseRepository

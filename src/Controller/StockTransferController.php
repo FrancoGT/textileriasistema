@@ -6,26 +6,23 @@ namespace App\Controller;
 
 use App\Http\MaintenanceInput;
 use App\Http\MaintenanceInputResolver;
-use App\Inventory\StockTransferService;
+use App\Service\StockTransferService;
 use App\Session\ErpSession;
 use App\View\ErpView;
-use App\Session\MaintenanceFormState;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
-use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 
-final class StockTransferController
+final class StockTransferController extends AbstractScreenController
 {
-    private const MENU = '/Mnu0000.php?Id=1000';
-
     public function __construct(
         private readonly StockTransferService $transfers,
-        private readonly ErpSession $session,
-        private readonly ErpView $views,
+        ErpSession $session,
+        ErpView $views,
     ) {
+        parent::__construct($session, $views);
     }
 
     #[Route('/ERP1091.php', name: 'app_stock_transfer', methods: ['GET', 'POST'])]
@@ -33,15 +30,12 @@ final class StockTransferController
     {
         $user = $this->session->user();
         if ('' === $user) {
-            return new RedirectResponse('/index.php');
+            return $this->redirectToLogin();
         }
-        $form = new MaintenanceFormState($this->session, 'stock_transfer');
         $warehouses = $this->transfers->warehouses($user);
-        if ($request->isMethod('POST') && !$form->isValidToken($input->value('_token'))) {
-            throw new AccessDeniedHttpException('El formulario ha vencido. Recargue la página.');
-        }
+        $form = $this->openForm($request, $input, 'stock_transfer');
         if ('Salir' === $input->action) {
-            return new RedirectResponse(self::MENU);
+            return new RedirectResponse(self::MODULE_MENU);
         }
         $data = ['scBehavior' => '0', 'saDataA' => $warehouses, 'saDataID' => [], 'scCodAlm' => '', 'scNomAlm' => '',
             'saCodAlm' => [], 'saCodIns' => [], 'saDataI' => [], 'scOrigen' => '', 'scDestino' => '', 'scCodIns' => '', 'flagn' => '',

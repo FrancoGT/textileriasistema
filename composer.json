@@ -1,9 +1,9 @@
 {
     "name": "textileria/sistema",
-    "description": "Sistema ERP Textileria - migrado a Symfony 8.2 / PHP 8.4",
+    "description": "Sistema ERP Textileria - migrado a Symfony 8.2 / PHP 8.6",
     "type": "project",
     "license": "proprietary",
-    "minimum-stability": "beta",
+    "minimum-stability": "stable",
     "prefer-stable": true,
     "require": {
         "php": ">=8.4.1",
@@ -26,8 +26,8 @@
         "symfony/runtime": "8.2.*",
         "symfony/twig-bundle": "8.2.*",
         "symfony/yaml": "8.2.*",
-        "twig/extra-bundle": "^3.29",
-        "twig/twig": "^3.30"
+        "twig/extra-bundle": "^3.32",
+        "twig/twig": "^3.32.1"
     },
     "require-dev": {
         "symfony/browser-kit": "8.2.*",
@@ -43,7 +43,7 @@
         },
         "bump-after-update": true,
         "platform": {
-            "php": "8.4.27"
+            "php": "8.6.1"
         },
         "sort-packages": true
     },

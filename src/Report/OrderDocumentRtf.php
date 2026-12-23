@@ -11,7 +11,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  * receives. The table markup is the output of the legacy RTFTable class with
  * the settings that the order screen used.
  */
-final class OrderDocumentRtf
+final class OrderDocumentRtf implements OrderDocument
 {
     private const WIDTHS = [3500, 1900, 1500, 1500];
     private const HEADERS = ['DESCRIPCION DE PRODUCTO', 'PRECIO C/U', 'CANTIDAD', 'TOTAL'];
@@ -21,10 +21,6 @@ final class OrderDocumentRtf
     {
     }
 
-    /**
-     * @param array{code: string, name: string, address: string, number: string, phone: string, saleValue: float, tax: float, total: float} $order
-     * @param list<array{0: string, 1: string, 2: string, 3: string}> $lines description, unit price, quantity, total
-     */
     public function render(array $order, array $lines): string
     {
         $values = ['#*CODPED*#' => $order['code'], '#*CNOMBRE*#' => $order['name'], '#*CDIREC*#' => $order['address'],

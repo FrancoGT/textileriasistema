@@ -4,27 +4,26 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
-use App\Finance\TaxBreakdown;
 use App\Http\MaintenanceInput;
 use App\Http\MaintenanceInputResolver;
+use App\Service\SalesOrderService;
 use App\Session\ErpSession;
-use App\Session\MaintenanceFormState;
-use App\Sales\SalesOrderService;
+use App\Validator\InputRules;
+use App\ValueObject\TaxBreakdown;
 use App\View\ErpView;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
-use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 
-final class SalesOrderController
+final class SalesOrderController extends AbstractScreenController
 {
-    private const MENU = '/Mnu0000.php?Id=1000';
     private const EMPTY_DRAFT = ['natural' => true, 'client' => '', 'priority' => '', 'date' => '', 'name' => '', 'address' => '', 'phone' => '', 'lines' => []];
 
-    public function __construct(private readonly SalesOrderService $orders, private readonly ErpSession $session, private readonly ErpView $views)
+    public function __construct(private readonly SalesOrderService $orders, ErpSession $session, ErpView $views)
     {
+        parent::__construct($session, $views);
     }
 
     #[Route('/ERP2010.php', name: 'app_sales_order', methods: ['GET', 'POST'])]
@@ -32,13 +31,10 @@ final class SalesOrderController
     {
         $user = $this->session->user();
         if ('' === $user) {
-            return new RedirectResponse('/index.php');
+            return $this->redirectToLogin();
         }
-        $form = new MaintenanceFormState($this->session, 'sales_order');
-        if ($request->isMethod('POST') && !$form->isValidToken($input->value('_token'))) {
-            throw new AccessDeniedHttpException('El formulario ha vencido. Recargue la página.');
-        }
-        $redirects = ['Salir' => self::MENU, 'Nuevo Cliente' => '/ERP1030.php', 'Nuevo' => '/ERP1070.php'];
+        $form = $this->openForm($request, $input, 'sales_order');
+        $redirects = ['Salir' => self::MODULE_MENU, 'Nuevo Cliente' => '/ERP1030.php', 'Nuevo' => '/ERP1070.php'];
         if (isset($redirects[$input->action])) {
             return new RedirectResponse($redirects[$input->action]);
         }
@@ -48,9 +44,7 @@ final class SalesOrderController
         $totals = null;
         try {
             if ('Aceptar' === $input->action) {
-                if (!\in_array($input->value('pcTipo'), array_column($data['saTipo'], 0), true)) {
-                    throw new \DomainException('Seleccione un tipo de persona.');
-                }
+                InputRules::assertChoice($input->value('pcTipo'), $data['saTipo'], 'Seleccione un tipo de persona.');
                 $draft = ['natural' => 'A' === $input->value('pcTipo')] + self::EMPTY_DRAFT;
                 $data['scBehavior'] = '1';
             } elseif (\in_array($input->action, ['Cargar Datos', 'Agregar', 'Calcular', 'Grabar'], true)) {

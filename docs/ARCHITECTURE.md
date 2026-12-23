@@ -8,24 +8,41 @@ keeps the old code.
 
 ## Layers
 
-| Layer | Location | Responsibility |
-| --- | --- | --- |
-| Controller | `src/Controller` | Map the request to an action, check the form token, redirect after a save (303), render the view. |
-| Input | `src/Http` | `MaintenanceInputResolver` turns the Spanish field and button names into a `MaintenanceInput` (action, button, fields, grids). |
-| Session | `src/Session` | `ErpSession` reads the user from the native PHP session. `MaintenanceFormState` keeps the token, the opened record, the draft and the flash message of one screen. |
-| Use case | `src/Maintenance`, `src/Sales`, `src/Production`, `src/Finance`, `src/Dispatch`, `src/Inventory`, `src/Security` | Check the module permission (`ModulePermission::assertGranted`), validate business fields, throw `\DomainException` with the message for the user. |
-| Persistence | `src/Repository` | One interface per use case and one `Dbal*` implementation. SQL uses bound parameters. Writes run in a transaction and lock the rows they read (`FOR UPDATE`). `TransactionalTables::requireInnoDb` refuses to write to a MyISAM table. |
-| Documents | `src/Report` | `OrderReportPdf` (FPDF) and `OrderDocumentRtf` (template `templates/documents/order.rtf`). |
-| View | `src/View`, `templates/erp` | `ErpView` renders `templates/erp/<screen>.html.twig`. Screens that differ only in their filter share one template. |
+`src/` has one folder per type of class, as in the default Symfony structure. A
+class name says which business area the class belongs to (`PurchaseService`,
+`PurchaseRepository`). Do not add a folder per business area.
+
+| Folder | Content |
+| --- | --- |
+| `Controller` | Map the request to an action, redirect after a save (303), render the view. `AbstractScreenController` has the login redirect and the form token check. |
+| `Service` | Use cases. Check the module permission (`ModulePermission::assertGranted`), validate business fields, throw `\DomainException` with the message for the user. |
+| `Repository` | One interface per need of the services and one `Dbal*` implementation. SQL uses bound parameters. Writes run in a transaction and lock the rows they read (`FOR UPDATE`). `TransactionalTables::requireInnoDb` refuses to write to a MyISAM table. |
+| `Dto` | Readonly data that one layer passes to another. |
+| `Enum` | Closed lists of values: stages, filters, client types, boards. |
+| `ValueObject` | Immutable values with a rule: `TaxBreakdown`, `CatalogCodeFormat`. |
+| `Validator` | `InputRules`: checks that several services share. |
+| `Security` | Module permission and password hashing. |
+| `Report` | `OrderReport` and `OrderDocument` interfaces, with the implementations `OrderReportPdf` (FPDF) and `OrderDocumentRtf` (template `templates/documents/order.rtf`). |
+| `Http` | `MaintenanceInputResolver` turns the Spanish field and button names into a `MaintenanceInput` (action, button, fields, grids). |
+| `Session` | `ErpSession` reads the user from the native PHP session. `MaintenanceFormState` keeps the token, the opened record, the draft and the flash message of one screen. `SelectListStore` keeps the options that the search endpoint reads. |
+| `EventListener` | Add the shared styles, scripts and search keys to HTML responses. |
+| `View` | `ErpView` renders `templates/erp/<screen>.html.twig`. Screens that differ only in their filter share one template. |
+| `Migrations` | Doctrine migrations. |
 
 A controller catches `\DomainException` and shows its message with status 422.
-Repositories do not know about HTTP, and services do not know about templates.
+
+Dependencies go in one direction: `Controller` to `Service` to the interfaces of
+`Repository`, `Report` and `Security`. These rules keep it that way:
+
+- A controller does not use a repository. `HealthController` is the exception: it checks the connection.
+- A service does not name a `Dbal*` class, a file format class or a template.
+- A repository does not know about HTTP.
 
 ## Modules
 
 | Screens | Controller | Service |
 | --- | --- | --- |
-| ERP1000 to ERP1094 | one controller per maintenance screen | `src/Maintenance`, `src/Security`, `src/Inventory` |
+| ERP1000 to ERP1094 | one controller per maintenance screen | the service with the same name |
 | ERP2010 | `SalesOrderController` | `SalesOrderService` |
 | ERP2020, `/{screen}/{order}.rtf` | `OrderDocumentController` | `OrderDocumentService` |
 | ERP3000, ERP3010, ERP3020 | `PlanningController` | `PlanningService` |
@@ -78,5 +95,6 @@ docker compose exec -T db mariadb -uroot -proot -e "DROP DATABASE IF EXISTS text
 `tests/php/fixtures/order-document.rtf` was produced by the original RTF code.
 `business.php` checks that `OrderDocumentRtf` produces the same output.
 
-On 2026-11-15 these checks passed in the Docker `app` service with PHP 8.4 and
-MariaDB 10.11: interface 9, maintenance 48, business 14, Node 10. Performance has not been measured.
+On 2026-12-22 the PHP checks passed with PHP 8.6.1, Symfony 8.2.2 and MariaDB 10.11: interface 9,
+select search 12, favicon 28, maintenance 48, business 14. The Node tests also
+passed (13). Performance has not been measured.

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Repository;
 
-use App\Maintenance\SupplyData;
+use App\Dto\SupplyData;
 
 interface SupplyRepository
 {

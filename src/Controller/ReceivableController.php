@@ -4,26 +4,23 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
-use App\Finance\ReceivableBoard;
-use App\Finance\ReceivableService;
+use App\Enum\ReceivableBoard;
 use App\Http\MaintenanceInput;
 use App\Http\MaintenanceInputResolver;
+use App\Service\ReceivableService;
 use App\Session\ErpSession;
-use App\Session\MaintenanceFormState;
 use App\View\ErpView;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
-use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 
-final class ReceivableController
+final class ReceivableController extends AbstractScreenController
 {
-    private const MENU = '/Mnu0000.php?Id=1000';
-
-    public function __construct(private readonly ReceivableService $receivables, private readonly ErpSession $session, private readonly ErpView $views)
+    public function __construct(private readonly ReceivableService $receivables, ErpSession $session, ErpView $views)
     {
+        parent::__construct($session, $views);
     }
 
     #[Route('/{screen}.php', name: 'app_receivables', requirements: ['screen' => 'ERP6010|ERP6020|ERP6030'], methods: ['GET', 'POST'])]
@@ -31,15 +28,12 @@ final class ReceivableController
     {
         $user = $this->session->user();
         if ('' === $user) {
-            return new RedirectResponse('/index.php');
+            return $this->redirectToLogin();
         }
         $board = ReceivableBoard::from($screen);
-        $form = new MaintenanceFormState($this->session, 'receivables_'.$screen);
-        if ($request->isMethod('POST') && !$form->isValidToken($input->value('_token'))) {
-            throw new AccessDeniedHttpException('El formulario ha vencido. Recargue la página.');
-        }
+        $form = $this->openForm($request, $input, 'receivables_'.$screen);
         if ('Salir' === $input->action) {
-            return new RedirectResponse(self::MENU);
+            return new RedirectResponse(self::MODULE_MENU);
         }
         $data = ['screen' => $screen, 'scBehavior' => '0', 'maintenanceToken' => $form->token(), 'maintenanceMessage' => $form->takeFlash()];
         $status = 200;

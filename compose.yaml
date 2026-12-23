@@ -21,7 +21,7 @@ services:
       context: .
       target: dev
       args:
-        PHP_VERSION: 8.4.27
+        PHP_VERSION: 8.6.1
         INSTALL_XDEBUG: ${INSTALL_XDEBUG:-0}
     image: textileria-app:dev
     environment:

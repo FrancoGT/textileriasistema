@@ -6,25 +6,22 @@ namespace App\Controller;
 
 use App\Http\MaintenanceInput;
 use App\Http\MaintenanceInputResolver;
+use App\Service\OrderDocumentService;
 use App\Session\ErpSession;
-use App\Session\MaintenanceFormState;
-use App\Sales\OrderDocumentService;
 use App\View\ErpView;
 use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
-use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 
-final class OrderDocumentController
+final class OrderDocumentController extends AbstractScreenController
 {
-    private const MENU = '/Mnu0000.php?Id=1000';
-
-    public function __construct(private readonly OrderDocumentService $documents, private readonly ErpSession $session, private readonly ErpView $views)
+    public function __construct(private readonly OrderDocumentService $documents, ErpSession $session, ErpView $views)
     {
+        parent::__construct($session, $views);
     }
 
     #[Route('/ERP2020.php', name: 'app_order_documents', methods: ['GET', 'POST'])]
@@ -32,14 +29,11 @@ final class OrderDocumentController
     {
         $user = $this->session->user();
         if ('' === $user) {
-            return new RedirectResponse('/index.php');
+            return $this->redirectToLogin();
         }
-        $form = new MaintenanceFormState($this->session, 'order_documents');
-        if ($request->isMethod('POST') && !$form->isValidToken($input->value('_token'))) {
-            throw new AccessDeniedHttpException('El formulario ha vencido. Recargue la página.');
-        }
+        $form = $this->openForm($request, $input, 'order_documents');
         if ('Salir' === $input->action) {
-            return new RedirectResponse(self::MENU);
+            return new RedirectResponse(self::MODULE_MENU);
         }
         $data = ['scBehavior' => '0', 'maintenanceToken' => $form->token(), 'maintenanceMessage' => ''];
         $status = 200;
@@ -67,7 +61,7 @@ final class OrderDocumentController
     {
         $user = $this->session->user();
         if ('' === $user) {
-            return new RedirectResponse('/index.php');
+            return $this->redirectToLogin();
         }
         try {
             $rtf = $this->documents->render($user, $screen, $order);

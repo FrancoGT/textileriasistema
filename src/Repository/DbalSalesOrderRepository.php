@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Repository;
 
-use App\Maintenance\ClientType;
+use App\Enum\ClientType;
 use Doctrine\DBAL\Connection;
 
 final class DbalSalesOrderRepository implements SalesOrderRepository

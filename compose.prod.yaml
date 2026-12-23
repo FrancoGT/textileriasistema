@@ -21,7 +21,7 @@ services:
       context: .
       target: prod
       args:
-        PHP_VERSION: 8.4.27
+        PHP_VERSION: 8.6.1
     image: ${APP_IMAGE:-textileria-app}:${APP_TAG:-latest}
     environment:
       <<: *db-env

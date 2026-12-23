@@ -4,26 +4,23 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
-use App\Finance\PayableBoard;
-use App\Finance\PayableService;
+use App\Enum\PayableBoard;
 use App\Http\MaintenanceInput;
 use App\Http\MaintenanceInputResolver;
+use App\Service\PayableService;
 use App\Session\ErpSession;
-use App\Session\MaintenanceFormState;
 use App\View\ErpView;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
-use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 
-final class PayableController
+final class PayableController extends AbstractScreenController
 {
-    private const MENU = '/Mnu0000.php?Id=1000';
-
-    public function __construct(private readonly PayableService $payables, private readonly ErpSession $session, private readonly ErpView $views)
+    public function __construct(private readonly PayableService $payables, ErpSession $session, ErpView $views)
     {
+        parent::__construct($session, $views);
     }
 
     #[Route('/{screen}.php', name: 'app_payables', requirements: ['screen' => 'ERP7010|ERP7020'], methods: ['GET', 'POST'])]
@@ -31,15 +28,12 @@ final class PayableController
     {
         $user = $this->session->user();
         if ('' === $user) {
-            return new RedirectResponse('/index.php');
+            return $this->redirectToLogin();
         }
         $board = PayableBoard::from($screen);
-        $form = new MaintenanceFormState($this->session, 'payables_'.$screen);
-        if ($request->isMethod('POST') && !$form->isValidToken($input->value('_token'))) {
-            throw new AccessDeniedHttpException('El formulario ha vencido. Recargue la página.');
-        }
+        $form = $this->openForm($request, $input, 'payables_'.$screen);
         if ('Salir' === $input->action) {
-            return new RedirectResponse(self::MENU);
+            return new RedirectResponse(self::MODULE_MENU);
         }
         $data = ['screen' => $screen, 'canPay' => $board->canPay(), 'scBehavior' => '0',
             'maintenanceToken' => $form->token(), 'maintenanceMessage' => $form->takeFlash()];

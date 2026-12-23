@@ -4,29 +4,26 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Dto\SupplyData;
 use App\Http\MaintenanceInput;
 use App\Http\MaintenanceInputResolver;
+use App\Service\SupplyService;
 use App\Session\ErpSession;
 use App\View\ErpView;
-use App\Session\MaintenanceFormState;
-use App\Maintenance\SupplyData;
-use App\Maintenance\SupplyService;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
-use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 
-final class SupplyController
+final class SupplyController extends AbstractScreenController
 {
-    private const MENU = '/Mnu0000.php?Id=0000';
-
     public function __construct(
         private readonly SupplyService $supplies,
-        private readonly ErpSession $session,
-        private readonly ErpView $views,
+        ErpSession $session,
+        ErpView $views,
     ) {
+        parent::__construct($session, $views);
     }
 
     #[Route('/ERP1050.php', name: 'app_supplies', methods: ['GET', 'POST'])]
@@ -34,15 +31,12 @@ final class SupplyController
     {
         $user = $this->session->user();
         if ('' === $user) {
-            return new RedirectResponse('/index.php');
+            return $this->redirectToLogin();
         }
-        $form = new MaintenanceFormState($this->session, 'supplies');
         $options = $this->supplies->options($user);
-        if ($request->isMethod('POST') && !$form->isValidToken($input->value('_token'))) {
-            throw new AccessDeniedHttpException('El formulario ha vencido. Recargue la página.');
-        }
+        $form = $this->openForm($request, $input, 'supplies');
         if ('Salir' === $input->action) {
-            return new RedirectResponse(self::MENU);
+            return new RedirectResponse(self::MAIN_MENU);
         }
         $data = ['scBehavior' => '0', 'saData' => $this->supplies->all($user), 'saSubTip' => $options['subtypes'], 'saUniMed' => $options['units'],
             'scCodIns' => '', 'scSubTip' => '', 'scDescri' => '', 'scUniMed' => '', 'snCanGra' => '', 'snPrec' => '',

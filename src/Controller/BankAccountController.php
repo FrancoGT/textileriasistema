@@ -4,29 +4,26 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Enum\AccountOwner;
 use App\Http\MaintenanceInput;
 use App\Http\MaintenanceInputResolver;
+use App\Service\BankAccountService;
 use App\Session\ErpSession;
 use App\View\ErpView;
-use App\Session\MaintenanceFormState;
-use App\Maintenance\AccountOwner;
-use App\Maintenance\BankAccountService;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
-use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 
-final class BankAccountController
+final class BankAccountController extends AbstractScreenController
 {
-    private const MENU = '/Mnu0000.php?Id=1000';
-
     public function __construct(
         private readonly BankAccountService $accounts,
-        private readonly ErpSession $session,
-        private readonly ErpView $views,
+        ErpSession $session,
+        ErpView $views,
     ) {
+        parent::__construct($session, $views);
     }
 
     #[Route('/ERP1094.php', name: 'app_bank_accounts', methods: ['GET', 'POST'])]
@@ -34,15 +31,12 @@ final class BankAccountController
     {
         $user = $this->session->user();
         if ('' === $user) {
-            return new RedirectResponse('/index.php');
+            return $this->redirectToLogin();
         }
         $this->accounts->assertGranted($user);
-        $form = new MaintenanceFormState($this->session, 'bank_accounts');
-        if ($request->isMethod('POST') && !$form->isValidToken($input->value('_token'))) {
-            throw new AccessDeniedHttpException('El formulario ha vencido. Recargue la página.');
-        }
+        $form = $this->openForm($request, $input, 'bank_accounts');
         if ('Salir' === $input->action) {
-            return new RedirectResponse(self::MENU);
+            return new RedirectResponse(self::MODULE_MENU);
         }
         $data = ['scBehavior' => '0', 'scTipo' => '', 'saCodPrv' => [], 'saCodBan' => [], 'scCodPrv' => '', 'scCodBan' => '', 'scNroCta' => '',
             'maintenanceToken' => $form->token(), 'maintenanceMessage' => $form->takeFlash()];

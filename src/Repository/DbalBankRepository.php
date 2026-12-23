@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Repository;
 
-use App\Maintenance\BankData;
+use App\Dto\BankData;
 use Doctrine\DBAL\Connection;
 
 final class DbalBankRepository implements BankRepository

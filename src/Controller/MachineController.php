@@ -4,29 +4,26 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Dto\MachineData;
 use App\Http\MaintenanceInput;
 use App\Http\MaintenanceInputResolver;
+use App\Service\MachineService;
 use App\Session\ErpSession;
 use App\View\ErpView;
-use App\Session\MaintenanceFormState;
-use App\Maintenance\MachineData;
-use App\Maintenance\MachineService;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
-use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 
-final class MachineController
+final class MachineController extends AbstractScreenController
 {
-    private const MENU = '/Mnu0000.php?Id=1000';
-
     public function __construct(
         private readonly MachineService $machines,
-        private readonly ErpSession $session,
-        private readonly ErpView $views,
+        ErpSession $session,
+        ErpView $views,
     ) {
+        parent::__construct($session, $views);
     }
 
     #[Route('/ERP1040.php', name: 'app_machines', methods: ['GET', 'POST'])]
@@ -34,15 +31,12 @@ final class MachineController
     {
         $user = $this->session->user();
         if ('' === $user) {
-            return new RedirectResponse('/index.php');
+            return $this->redirectToLogin();
         }
-        $form = new MaintenanceFormState($this->session, 'machines');
         $options = $this->machines->options($user);
-        if ($request->isMethod('POST') && !$form->isValidToken($input->value('_token'))) {
-            throw new AccessDeniedHttpException('El formulario ha vencido. Recargue la página.');
-        }
+        $form = $this->openForm($request, $input, 'machines');
         if ('Salir' === $input->action) {
-            return new RedirectResponse(self::MENU);
+            return new RedirectResponse(self::MODULE_MENU);
         }
         $data = ['scBehavior' => '0', 'saCodMaq' => $this->machines->choices($user),
             'saEstado' => $options['statuses'], 'saTipo' => $options['types'],

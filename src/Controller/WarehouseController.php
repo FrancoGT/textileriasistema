@@ -4,29 +4,26 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Dto\WarehouseData;
 use App\Http\MaintenanceInput;
 use App\Http\MaintenanceInputResolver;
+use App\Service\WarehouseService;
 use App\Session\ErpSession;
 use App\View\ErpView;
-use App\Session\MaintenanceFormState;
-use App\Maintenance\WarehouseData;
-use App\Maintenance\WarehouseService;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
-use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 
-final class WarehouseController
+final class WarehouseController extends AbstractScreenController
 {
-    private const MENU = '/Mnu0000.php?Id=1000';
-
     public function __construct(
         private readonly WarehouseService $warehouses,
-        private readonly ErpSession $session,
-        private readonly ErpView $views,
+        ErpSession $session,
+        ErpView $views,
     ) {
+        parent::__construct($session, $views);
     }
 
     #[Route('/ERP1090.php', name: 'app_warehouses', methods: ['GET', 'POST'])]
@@ -34,15 +31,12 @@ final class WarehouseController
     {
         $user = $this->session->user();
         if ('' === $user) {
-            return new RedirectResponse('/index.php');
+            return $this->redirectToLogin();
         }
-        $form = new MaintenanceFormState($this->session, 'warehouses');
         $options = $this->warehouses->options($user);
-        if ($request->isMethod('POST') && !$form->isValidToken($input->value('_token'))) {
-            throw new AccessDeniedHttpException('El formulario ha vencido. Recargue la página.');
-        }
+        $form = $this->openForm($request, $input, 'warehouses');
         if ('Salir' === $input->action) {
-            return new RedirectResponse(self::MENU);
+            return new RedirectResponse(self::MODULE_MENU);
         }
         $data = ['scBehavior' => '0', 'saCodAlm' => $this->warehouses->choices($user),
             'saEstado' => $options['statuses'], 'saTipo' => $options['types'],

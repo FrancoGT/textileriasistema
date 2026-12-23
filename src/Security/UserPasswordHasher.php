@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Security;
 
+use Symfony\Component\DependencyInjection\Attribute\AsAlias;
 use Symfony\Component\PasswordHasher\Hasher\NativePasswordHasher;
 use Symfony\Component\PasswordHasher\PasswordHasherInterface;
 
@@ -12,6 +13,7 @@ use Symfony\Component\PasswordHasher\PasswordHasherInterface;
  * values that the legacy screens stored in E01TUSU.cClave. needsRehash() is
  * true for a plain-text value, so a successful login replaces it with a hash.
  */
+#[AsAlias(PasswordHasherInterface::class)]
 final class UserPasswordHasher implements PasswordHasherInterface
 {
     private readonly NativePasswordHasher $hasher;

@@ -5,11 +5,10 @@ declare(strict_types=1);
 namespace App\Report;
 
 /** Builds the "REPORTE DE PEDIDOS" document of the dispatch screen. */
-final class OrderReportPdf
+final class OrderReportPdf implements OrderReport
 {
     private const COLUMNS = ['PEDIDO' => 80, 'CODIGO' => 80, 'NOMBRE' => 200, 'CANTIDAD' => 70, 'FECHA DE TERMINO' => 80];
 
-    /** @param list<list<string>> $lines order, product, description, quantity, date */
     public function render(array $lines): string
     {
         $pdf = new class('P', 'pt', 'A4') extends \FPDF {

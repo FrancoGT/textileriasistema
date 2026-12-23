@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Repository;
 
-use App\Finance\ReceivableBoard;
+use App\Enum\ReceivableBoard;
 
 interface ReceivableRepository
 {

@@ -1,13 +1,13 @@
 # syntax=docker/dockerfile:1
 #
-# Textileria ERP - Symfony 8.2 sobre PHP 8.4.27 + Apache
+# Textileria ERP - Symfony 8.2 sobre PHP 8.6.1 + Apache
 #
 #   Etapas:
-#     base  -> PHP 8.4.27 + extensiones + Apache + Composer
+#     base  -> PHP 8.6.1 + extensiones + Apache + Composer
 #     dev   -> desarrollo local (codigo montado como volumen, Xdebug opcional)
 #     prod  -> imagen inmutable para despliegue remoto (codigo copiado, sin dev-deps)
 #
-ARG PHP_VERSION=8.4.27
+ARG PHP_VERSION=8.6.1
 
 ###############################################################################
 # BASE
@@ -22,7 +22,7 @@ ENV APP_DIR=/var/www/html \
 WORKDIR ${APP_DIR}
 
 # Dependencias del sistema + extensiones PHP requeridas por Symfony,
-# Doctrine DBAL (pdo_mysql) e intl
+# Doctrine DBAL (pdo_mysql) e intl. OPcache ya viene integrado desde PHP 8.5
 RUN set -eux; \
     apt-get update; \
     apt-get install -y --no-install-recommends \
@@ -31,7 +31,7 @@ RUN set -eux; \
         libxml2-dev libonig-dev; \
     docker-php-ext-configure gd --with-freetype --with-jpeg; \
     docker-php-ext-install -j"$(nproc)" \
-        intl zip gd pdo_mysql opcache bcmath; \
+        intl zip gd pdo_mysql bcmath; \
     rm -rf /var/lib/apt/lists/* /tmp/pear
 
 # Composer 2

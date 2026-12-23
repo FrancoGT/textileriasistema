@@ -6,6 +6,9 @@ namespace App\Repository;
 
 interface UserRepository
 {
+    /** Code of the reserved administrator. */
+    public const ADMINISTRATOR = '9999';
+
     /** @return list<array{0: string, 1: string, 2: string}> code, name, profile, without the reserved administrator */
     public function all(): array;
 

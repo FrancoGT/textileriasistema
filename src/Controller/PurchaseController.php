@@ -4,25 +4,22 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
-use App\Finance\PurchaseService;
 use App\Http\MaintenanceInput;
 use App\Http\MaintenanceInputResolver;
+use App\Service\PurchaseService;
 use App\Session\ErpSession;
-use App\Session\MaintenanceFormState;
 use App\View\ErpView;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
-use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 
-final class PurchaseController
+final class PurchaseController extends AbstractScreenController
 {
-    private const MENU = '/Mnu0000.php?Id=1000';
-
-    public function __construct(private readonly PurchaseService $purchases, private readonly ErpSession $session, private readonly ErpView $views)
+    public function __construct(private readonly PurchaseService $purchases, ErpSession $session, ErpView $views)
     {
+        parent::__construct($session, $views);
     }
 
     #[Route('/ERP5010.php', name: 'app_purchases', methods: ['GET', 'POST'])]
@@ -30,16 +27,13 @@ final class PurchaseController
     {
         $user = $this->session->user();
         if ('' === $user) {
-            return new RedirectResponse('/index.php');
+            return $this->redirectToLogin();
         }
-        $form = new MaintenanceFormState($this->session, 'purchases');
-        if ($request->isMethod('POST') && !$form->isValidToken($input->value('_token'))) {
-            throw new AccessDeniedHttpException('El formulario ha vencido. Recargue la página.');
-        }
+        $form = $this->openForm($request, $input, 'purchases');
         if ('Salir' === $input->action || 'Cancelar' === $input->action) {
             $form->keep('lines', []);
 
-            return new RedirectResponse(self::MENU);
+            return new RedirectResponse(self::MODULE_MENU);
         }
         $options = $this->purchases->options($user);
         $lines = $this->withPostedQuantities($form->kept('lines'), $input);

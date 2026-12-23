@@ -4,27 +4,24 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
-use App\Dispatch\DispatchService;
 use App\Http\MaintenanceInput;
 use App\Http\MaintenanceInputResolver;
+use App\Service\DispatchService;
 use App\Session\ErpSession;
-use App\Session\MaintenanceFormState;
 use App\View\ErpView;
 use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
-use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 
-final class DispatchController
+final class DispatchController extends AbstractScreenController
 {
-    private const MENU = '/Mnu0000.php?Id=1000';
-
-    public function __construct(private readonly DispatchService $dispatch, private readonly ErpSession $session, private readonly ErpView $views)
+    public function __construct(private readonly DispatchService $dispatch, ErpSession $session, ErpView $views)
     {
+        parent::__construct($session, $views);
     }
 
     #[Route('/ERP9010.php', name: 'app_dispatch', methods: ['GET', 'POST'])]
@@ -32,14 +29,11 @@ final class DispatchController
     {
         $user = $this->session->user();
         if ('' === $user) {
-            return new RedirectResponse('/index.php');
+            return $this->redirectToLogin();
         }
-        $form = new MaintenanceFormState($this->session, 'dispatch');
-        if ($request->isMethod('POST') && !$form->isValidToken($input->value('_token'))) {
-            throw new AccessDeniedHttpException('El formulario ha vencido. Recargue la página.');
-        }
+        $form = $this->openForm($request, $input, 'dispatch');
         if ('Salir' === $input->action) {
-            return new RedirectResponse(self::MENU);
+            return new RedirectResponse(self::MODULE_MENU);
         }
         $status = 200;
         $message = $form->takeFlash();
@@ -72,7 +66,7 @@ final class DispatchController
     {
         $user = $this->session->user();
         if ('' === $user) {
-            return new RedirectResponse('/index.php');
+            return $this->redirectToLogin();
         }
         try {
             $pdf = $this->dispatch->report($user, $order);

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Repository;
 
-use App\Maintenance\ClientData;
-use App\Maintenance\ClientType;
+use App\Dto\ClientData;
+use App\Enum\ClientType;
 use Doctrine\DBAL\Connection;
 
 final class DbalClientRepository implements ClientRepository

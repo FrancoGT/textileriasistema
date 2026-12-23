@@ -1,7 +1,7 @@
 # Textilería ERP
 
 Sistema ERP textil (personal, clientes, pedidos, producción, logística, cuentas por cobrar)
-migrado a **Symfony 8.2** sobre **PHP 8.4.27**, empaquetado con **Docker**.
+migrado a **Symfony 8.2** sobre **PHP 8.6.1**, empaquetado con **Docker**.
 
 ## Inicio rápido (Windows + Docker Desktop)
 
@@ -37,12 +37,12 @@ docker compose -f compose.prod.yaml --env-file .env.docker.prod up -d --build
 ## Estructura
 
 ```
-├── Dockerfile               # PHP 8.4.27 + Apache, etapas base/dev/prod
+├── Dockerfile               # PHP 8.6.1 + Apache, etapas base/dev/prod
 ├── compose.yaml             # desarrollo local
 ├── compose.prod.yaml        # producción
 ├── config/                  # configuración Symfony
 ├── public/index.php         # front controller (único punto de entrada web)
-├── src/                     # controladores, servicios y repositorios DBAL
+├── src/                     # una carpeta por tipo: Controller, Service, Repository, Dto, Enum...
 ├── templates/               # Twig (pantallas ERP en templates/erp)
 ├── docker/                  # Apache, PHP, entrypoint, script SQL inicial
 ├── db/textileria.sql        # dump original

@@ -4,18 +4,16 @@ declare(strict_types=1);
 
 namespace App\Repository;
 
-use App\Security\UserPasswordHasher;
 use Doctrine\DBAL\Connection;
+use Symfony\Component\PasswordHasher\PasswordHasherInterface;
 
 final class DbalUserRepository implements UserRepository
 {
-    public const ADMINISTRATOR = '9999';
-
     public function __construct(
         private readonly Connection $connection,
         private readonly TransactionalTables $tables,
         private readonly CredentialRepository $credentials,
-        private readonly UserPasswordHasher $hasher,
+        private readonly PasswordHasherInterface $hasher,
     )
     {
     }

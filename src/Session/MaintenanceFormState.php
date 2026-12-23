@@ -39,13 +39,13 @@ final class MaintenanceFormState
 
     /**
      * Returns the code opened by Nuevo (null) or Editar, and rejects a save
-     * whose submitted code differs from it.
+     * whose submitted code differs from it. $notOpened is the message when no record is open.
      */
-    public function openedCode(string $submittedCode): ?string
+    public function openedCode(string $submittedCode, string $notOpened = 'Seleccione un registro o pulse Nuevo antes de grabar.'): ?string
     {
         $edit = $this->session->get($this->key('edit'));
         if (!\is_array($edit) || !\array_key_exists('code', $edit)) {
-            throw new \DomainException('Seleccione un registro o pulse Nuevo antes de grabar.');
+            throw new \DomainException($notOpened);
         }
         if (($edit['code'] ?? '') !== $submittedCode) {
             throw new \DomainException('El registro seleccionado cambió. Vuelva a abrir el formulario.');

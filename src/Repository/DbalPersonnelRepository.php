@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Repository;
 
-use App\Maintenance\PersonnelData;
+use App\Dto\PersonnelData;
 use Doctrine\DBAL\Connection;
 
 final class DbalPersonnelRepository implements PersonnelRepository

@@ -1,6 +1,6 @@
 # Despliegue con Docker en Windows
 
-Guía de comandos para levantar **Textilería ERP** (Symfony 8.2 + PHP 8.4.27 + MariaDB 10.11)
+Guía de comandos para levantar **Textilería ERP** (Symfony 8.2 + PHP 8.6.1 + MariaDB 10.11)
 con Docker, en local (desarrollo) y en un servidor remoto (producción).
 
 > Todos los comandos son para **PowerShell** en la carpeta del proyecto:
@@ -34,7 +34,7 @@ docker info --format '{{.ServerVersion}}'
                  http://localhost:8080
                           │
 ┌─────────────────────────▼──────────────────────────┐
-│ app  (php:8.4.27-apache)                           │
+│ app  (php:8.6.1-apache)                           │
 │   public/index.php ── Symfony 8.2 kernel           │
 │      ├─ /            HomeController (Twig)         │
 │      ├─ /health      HealthController (Doctrine)   │
@@ -196,7 +196,7 @@ notepad .env.docker.prod
 Generar un `APP_SECRET` aleatorio:
 
 ```powershell
-docker run --rm php:8.4.27-cli php -r "echo bin2hex(random_bytes(16)), PHP_EOL;"
+docker run --rm php:8.6.1-cli php -r "echo bin2hex(random_bytes(16)), PHP_EOL;"
 ```
 
 > `.env.docker.prod` contiene contraseñas: **no** lo suba a git (ya está en `.gitignore`).

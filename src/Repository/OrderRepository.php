@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Repository;
 
-use App\Production\OrderFilter;
-use App\Production\ProductionStage;
+use App\Enum\OrderFilter;
+use App\Enum\ProductionStage;
 
 interface OrderRepository
 {
