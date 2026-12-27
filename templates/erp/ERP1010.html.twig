@@ -1,11 +1,9 @@
 <!DOCTYPE html>
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/> 
-<html>
+<html class="erp-ui">
 <head>
     {% include '_favicon.html.twig' %}
-   <link href="/erp/Sixavi.css" media="screen" rel="stylesheet" type="text/css" />
-   <link href="/erp/Sixavi.css" media="screen" rel="stylesheet" type="text/css" />
-   <link rel="stylesheet" href="/erp/jquery-ui-1.11.0/jquery-ui.min.css">
+   <link href="/css/base.css" media="screen" rel="stylesheet">
    <script type="text/javascript" src="/erp/jquery-1.10.2.min.js"></script> 
    <script type="text/javascript" src="/erp/jquery-ui-1.11.0/jquery-ui.min.js"></script>
    <script type="text/javascript" src="/erp/Libgen.js"></script>
@@ -22,8 +20,8 @@
    <div class="wrapper">
    <div id="MH">
            <ul>
-                <li style="margin-left: 50px;"><h1>Mantenimiento de Usuarios</h1></li>
-				<li style="float:right;margin-right: 100px;"><a onclick="self.location = 'index.php'"> Cerrar Sesión</a></li>
+                <li><h1>Mantenimiento de Usuarios</h1></li>
+				<li><a onclick="self.location = 'index.php'"> Cerrar Sesión</a></li>
            </ul>
    </div>
    <div id="topnavbar"></div>
@@ -31,12 +29,12 @@
    <div id="navcontainer">
    {% if maintenanceMessage is defined and maintenanceMessage is not null and maintenanceMessage|default('') != '' %}<p role="status">{{ maintenanceMessage|default('') }}</p>{% endif %}
    {% if scBehavior|default('') == "0" %}
-      <div style="overflow:scroll; height:500px; width:800px; overflow:auto; border: 1px">
-      <table border=2 style="font-size:11px">
-         <th bgcolor="#F29818" align="center">Código</th>
-         <th bgcolor="#F29818" width="500" align="center">Nombre</th>
-         <th bgcolor="#F29818" width="100" align="center">Perfil</th>
-         <th bgcolor="#F29818" align="center"><img src="/erp/Check.jpg" width="25" height="25"></th>
+      <div class="erp-table-scroll">
+      <table>
+         <th>Código</th>
+         <th>Nombre</th>
+         <th>Perfil</th>
+         <th><img src="/erp/Check.jpg" width="24" height="24"></th>
          {% for i in saCodUsu|default([]) %}               
             <tr>
             <td>{{ i[0] }}</td><td>{{ i[1] }}</td><td>{{ i[2] }}</td>
@@ -54,13 +52,13 @@
       </table>
    {% elseif scBehavior|default('') == "1" %}
       <fieldset>
-      <table style="font-size:11px">
+      <table>
          <tr>
          <td>Código:</td>
-         <td><font color=blue>{{ scCodUsu|default('') }}</font><input type="hidden" name="pcCodUsu" value="{{ scCodUsu|default('') }}"/></td>
+         <td><strong>{{ scCodUsu|default('') }}</strong><input type="hidden" name="pcCodUsu" value="{{ scCodUsu|default('') }}"/></td>
          </tr><tr>
          <td>Nombre:</td>
-         <td><font color=blue>{{ scNombre|default('') }}</font><input type="hidden" name="pcNombre" value="{{ scNombre|default('') }}"/></td>
+         <td><strong>{{ scNombre|default('') }}</strong><input type="hidden" name="pcNombre" value="{{ scNombre|default('') }}"/></td>
          </tr><tr>
          <td>Estado:</td>
          <td>
@@ -93,7 +91,7 @@
          </tr>
       </table>
    {% elseif scBehavior|default('') == "2" %}
-      <table border=1 style="font-size:11px">
+      <table>
          <tr>
          <td>Personal:</td>
          <td>

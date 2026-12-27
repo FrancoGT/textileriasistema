@@ -1,0 +1,5 @@
+/* The other stylesheets only apply to the screen. */
+.erp-data-table { width: 100%; border-collapse: collapse; }
+.erp-data-table :is(th, td) { padding: 4px 8px; border: 1px solid #999999; text-align: left; }
+.erp-data-table .erp-number { text-align: right; }
+.erp-uppercase { text-transform: uppercase; }

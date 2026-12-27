@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
-<html>
+<html class="erp-ui">
 <head>
     {% include '_favicon.html.twig' %}
-   <link href="/erp/Sixavi.css" media="screen" rel="stylesheet" type="text/css"/>
+   <link href="/css/base.css" media="screen" rel="stylesheet">
    <title>TEXTILERIA</title>
 </head>
 <body>
@@ -12,8 +12,8 @@
    <div class="wrapper">
    <div id="MH">
       <ul>
-      <li style="margin-left: 50px;"><h1>Mantenimiento de Perfiles de Usuarios</h1></li>
-      <li style="float:right;margin-right: 100px;"><a onclick="self.location = 'index.php'"> Cerrar Sesión</a></li>
+      <li><h1>Mantenimiento de Perfiles de Usuarios</h1></li>
+      <li><a onclick="self.location = 'index.php'"> Cerrar Sesión</a></li>
       </ul>
    </div>
    <div id="topnavbar"></div>
@@ -22,7 +22,7 @@
    {% if maintenanceMessage is defined and maintenanceMessage is not null and maintenanceMessage|default('') != '' %}<p role="status">{{ maintenanceMessage|default('') }}</p>{% endif %}
    {% if scBehavior|default('') == "0" %}   
       <fieldset>
-      <table style="font-size:11px">
+      <table>
          <tr>
          <td>Perfil:</td>
          <td>
@@ -43,30 +43,30 @@
          </tr>
       </table>
    {% elseif scBehavior|default('') == "1" %}   
-      <table style="font-size:11px">
+      <table>
          <tr>
          <td>Perfil:</td>
-         <td><font color=blue>{{ pcDescri|default('') }}</font><input type="hidden" name="pcDescrir" value="{{ pcDescri|default('') }}"/></td>
+         <td><strong>{{ pcDescri|default('') }}</strong><input type="hidden" name="pcDescrir" value="{{ pcDescri|default('') }}"/></td>
          </tr>
       </table>
-      <div style="overflow:scroll; height:400px; width:800px; overflow:auto; border:1px solid">
-      <table border=2 style="font-size:11px">
-         <th bgcolor="#F29818" width="100" align="center">Código</th>
-         <th bgcolor="#F29818" width="400" align="center">Opción</th>
-         <th bgcolor="#F29818" width="100" align="center">Estado</th>
-         <th bgcolor="#F29818" align="center"><img src="/erp/Check.jpg" width="25" height="25"></th>
+      <div class="erp-table-scroll">
+      <table>
+         <th>Código</th>
+         <th>Opción</th>
+         <th>Estado</th>
+         <th><img src="/erp/Check.jpg" width="24" height="24"></th>
          {% for i in saPerfil|default([]) %}               
             <tr>
-            <td align="center">{{ i[0] }}</td><td>{{ i[1] }}</td><td align="center">{{ i[2] }}</td>
-            <td align="center"><input type="radio" name="pcCodOpc" value="{{ i[0] }}"/></td>
+            <td>{{ i[0] }}</td><td>{{ i[1] }}</td><td>{{ i[2] }}</td>
+            <td><input type="radio" name="pcCodOpc" value="{{ i[0] }}"/></td>
             </tr>
          {% endfor %}
       </table>
       </div>
       <table>
          <tr>
-         <td><input type="submit" name="Boton2" value="Nuevo" class="boton"/></td>
-         <td><input type="submit" name="Boton2" value="Eliminar" class="boton"/></td>
+         <td><input type="submit" name="Boton2" value="Nuevo"/></td>
+         <td><input type="submit" name="Boton2" value="Eliminar"/></td>
          </tr>
       </table>
       <table>
@@ -74,7 +74,7 @@
       </table>
    {% elseif scBehavior|default('') == "2" %}
       <fieldset>
-      <table style="font-size:11px">
+      <table>
          <tr>
          <td>Opciones:</td>
          <td>

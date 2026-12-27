@@ -17,7 +17,7 @@ test('menu stylesheets resolve outside the front controller path', () => {
     const stylesheets = [...html.matchAll(/<link href="([^"]+)"/g)].map(match => match[1]);
     for (const page of ['/Mnu0000.php', '/index.php/Mnu0000.php']) {
         const paths = stylesheets.map(href => new URL(href, `http://localhost:8080${page}`).pathname);
-        assert.deepEqual(paths, ['/erp/Sixavi.css', '/css/menu.css']);
+        assert.deepEqual(paths, ['/css/base.css', '/css/menu.css']);
     }
 });
 

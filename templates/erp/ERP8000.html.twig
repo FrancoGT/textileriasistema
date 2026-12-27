@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/> 
-<html>
+<html class="erp-ui">
 <head>
     {% include '_favicon.html.twig' %}
-   <link href="/erp/Sixavi.css" media="screen" rel="stylesheet" type="text/css" />
+   <link href="/css/base.css" media="screen" rel="stylesheet">
    <title>Textileria</title>
    <script src="/erp/Libreria.js" language="JavaScript"></script>
 </head>
@@ -13,8 +13,8 @@
    <div class="wrapper">
    <div id="MH">
            <ul>
-                <li style="margin-left: 50px;"><h1>Trabajos Asignados</h1></li>
-				<li style="float:right;margin-right: 100px;"><a onclick="self.location = 'index.php'"> Cerrar Sesión</a></li>
+                <li><h1>Trabajos Asignados</h1></li>
+				<li><a onclick="self.location = 'index.php'"> Cerrar Sesión</a></li>
            </ul>
    </div>
    <div id="topnavbar"></div>
@@ -22,7 +22,7 @@
    <div id="navcontainer">
    {% if maintenanceMessage is defined and maintenanceMessage is not null and maintenanceMessage|default('') != '' %}<p role="status">{{ maintenanceMessage|default('') }}</p>{% endif %}
    {% if scBehavior|default('') == "0" %}
-   	     <table style="font-size:11px">
+   	     <table>
 		 <tr>
          <td>Trabajo Asignado A:</td>
          <td><input type="text" maxlength="90" name="pcNombre" value="{{ scNombre|default('') }}" size="60" disabled/></td>

@@ -37,13 +37,13 @@ test('shared mobile workspace contains controls and wide supplier tables', { tim
         let content, type = 'text/html; charset=utf-8';
         if (/^\/ERP(1000|1050|1060)\.php/.test(req.url)) content = moduleFixture(req.url.slice(1, 8));
         else if (req.url === '/Mnu0000.php') content = fs.readFileSync('templates/erp/Mnu0000.html.twig');
-        else if (req.url === '/erp/Sixavi.css') { content = fs.readFileSync('public/erp/Sixavi.css'); type = 'text/css'; }
+        else if (req.url === '/css/base.css') { content = fs.readFileSync('public/css/base.css'); type = 'text/css'; }
         else if (req.url === '/css/menu.css') { content = fs.readFileSync('public/css/menu.css'); type = 'text/css'; }
         else if (req.url === '/js/menu.js') { content = fs.readFileSync('public/js/menu.js'); type = 'text/javascript'; }
         else if (req.url === '/js/ui-feedback.js') { content = fs.readFileSync('public/js/ui-feedback.js'); type = 'text/javascript'; }
         else if (req.url === '/css/ui-feedback.css') { content = fs.readFileSync('public/css/ui-feedback.css'); type = 'text/css'; }
         else if (req.url === '/js/login.js') { content = fs.readFileSync('public/js/login.js'); type = 'text/javascript'; }
-        else if (/^\/erp\/(?:jquery-ui-1\.11\.0\/images\/)?[\w.-]+\.(png|gif|jpg)$/i.test(req.url) && fs.existsSync(`public${req.url}`)) {
+        else if (/^\/erp\/[\w.-]+\.(png|gif|jpg)$/i.test(req.url) && fs.existsSync(`public${req.url}`)) {
             content = fs.readFileSync(`public${req.url}`);
             type = req.url.endsWith('.png') ? 'image/png' : req.url.endsWith('.gif') ? 'image/gif' : 'image/jpeg';
         }
@@ -196,7 +196,10 @@ test('shared mobile workspace contains controls and wide supplier tables', { tim
                 await execute(() => document.getElementById('user-toggle').click());
             }
             for (const module of ['ERP1000', 'ERP1050', 'ERP1060']) {
-                await execute(module => { document.querySelector(`a[href="/${module}.php"]`).click(); }, module);
+                const loader = await execute(module => {
+                    document.querySelector(`a[href="/${module}.php"]`).click();
+                    return { shown: document.getElementById('workspace-loader').checkVisibility() };
+                }, module);
                 let loaded = false;
                 for (let attempt = 0; attempt < 40; attempt++) {
                     loaded = await execute(module => {
@@ -207,6 +210,8 @@ test('shared mobile workspace contains controls and wide supplier tables', { tim
                     await new Promise(resolve => setTimeout(resolve, 50));
                 }
                 assert.ok(loaded, `${module} loaded`);
+                assert.ok(loader.shown, 'the skeleton covers the module while it loads');
+                assert.ok(await execute(() => document.getElementById('workspace-loader').hidden && !document.getElementById('erp-workspace').hasAttribute('aria-busy')), 'the skeleton is removed after loading');
                 const metrics = await execute(() => {
                     const frame = document.getElementById('erp-workspace'), d = frame.contentDocument, w = frame.contentWindow;
                     const buttons = [...d.querySelectorAll('input[type=submit]')];
@@ -380,11 +385,21 @@ test('shared mobile workspace contains controls and wide supplier tables', { tim
         for (let attempt = 0; attempt < 40 && !submissions.length; attempt++) await new Promise(resolve => setTimeout(resolve, 25));
         assert.equal(submissions.length, 1, 'duplicate native submission is blocked');
         assert.match(submissions[0], /Boton1=Aplicar/);
+        await execute(() => {
+            window.loaderStates = [];
+            new MutationObserver(() => window.loaderStates.push(!document.getElementById('workspace-loader').hidden))
+                .observe(document.getElementById('workspace-loader'), { attributes: true, attributeFilter: ['hidden'] });
+        });
         releaseSave();
         for (let attempt = 0; attempt < 40; attempt++) {
             if (await execute(() => document.getElementById('erp-workspace').contentDocument.body.textContent.includes('Saved'))) break;
             await new Promise(resolve => setTimeout(resolve, 25));
         }
+        const loaderStates = await execute(async () => {
+            for (let i = 0; i < 40 && window.loaderStates.length < 2; i++) await new Promise(resolve => setTimeout(resolve, 25));
+            return window.loaderStates;
+        });
+        assert.deepEqual(loaderStates, [true, false], 'the skeleton covers the page change after a form submission');
         const recovery = await execute(async () => {
             const page = document.getElementById('erp-workspace').contentDocument;
             const api = window.ErpFeedback.attach(page);

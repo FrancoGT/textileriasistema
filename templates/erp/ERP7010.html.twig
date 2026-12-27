@@ -1,11 +1,9 @@
 <!DOCTYPE html>
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/> 
-<html>
+<html class="erp-ui">
 <head>
     {% include '_favicon.html.twig' %}
-      <link href="/erp/Sixavi.css" media="screen" rel="stylesheet" type="text/css" />
-   <link href="/erp/Sixavi.css" media="screen" rel="stylesheet" type="text/css" />
-   <link rel="stylesheet" href="/erp/jquery-ui-1.11.0/jquery-ui.min.css">
+   <link href="/css/base.css" media="screen" rel="stylesheet">
    <script type="text/javascript" src="/erp/jquery-1.10.2.min.js"></script> 
    <script type="text/javascript" src="/erp/jquery-ui-1.11.0/jquery-ui.min.js"></script>
    <script type="text/javascript" src="/erp/Libgen.js"></script>
@@ -24,8 +22,8 @@
    <div class="wrapper">
    <div id="MH">
            <ul>
-                <li style="margin-left: 50px;"><h1>Reporte de Facturas</h1></li>
-				<li style="float:right;margin-right: 100px;"><a onclick="self.location = 'index.php'"> Cerrar Sesión</a></li>
+                <li><h1>Reporte de Facturas</h1></li>
+				<li><a onclick="self.location = 'index.php'"> Cerrar Sesión</a></li>
            </ul>
    </div>
    <div id="topnavbar"></div>
@@ -33,27 +31,27 @@
    <div id="navcontainer">
    {% if maintenanceMessage is defined and maintenanceMessage is not null and maintenanceMessage|default('') != '' %}<p role="status">{{ maintenanceMessage|default('') }}</p>{% endif %}
    {% if scBehavior|default('') == "0" %}
-      <table border=2 style="font-size:11px">
-         <th bgcolor="#F29818" width="25" align="center">Nro</th>
-         <th bgcolor="#F29818" width="100" align="center">Codigo de Factura</th>
-		 <th bgcolor="#F29818" width="100" align="center">Codigo de Proveedor</th>
-		 <th bgcolor="#F29818" width="220" align="center">Nombre / Razon Social</th>
-		 <th bgcolor="#F29818" width="70" align="center">Fecha de Orden</th>
-		 <th bgcolor="#F29818" width="70" align="center">Monto</th>
-		 <th width='25' align="center"><img src="/erp/Edit.png" style="width: 100%; height: 10%;"/></th>
+      <table>
+         <th>Nro</th>
+         <th>Codigo de Factura</th>
+		 <th>Codigo de Proveedor</th>
+		 <th>Nombre / Razon Social</th>
+		 <th>Fecha de Orden</th>
+		 <th>Monto</th>
+		 <th><img src="/erp/Edit.png" width="24" height="24"/></th>
       </table>
       
-      <div style="overflow:scroll; height:500px; width:1200px; overflow:auto; border:1px">
-      <table border=2 style="font-size:11px">
+      <div class="erp-table-scroll">
+      <table>
          {% for i in saDataFac|default([]) %}
             <tr>
-            <td width="25" align="center"><font style="font-size:10px">{{ loop.index }}</font></td>
-            <td width="100" align="center">{{ i[0] }}</td>
-            <td width="100"align="center">{{ i[1] }}</td>
-            <td width="220"align="center">{{ i[2] }}</td>
-			<td width="70" align="center">{{ i[3] }}</td>
-			<td width="70" align="center">{{ i[4] }}</td>
-			<td width="20" align="center"><input type="radio" name="pcCodFac" value="{{ i[0] }}"/></td>
+            <td>{{ loop.index }}</td>
+            <td>{{ i[0] }}</td>
+            <td>{{ i[1] }}</td>
+            <td>{{ i[2] }}</td>
+			<td>{{ i[3] }}</td>
+			<td>{{ i[4] }}</td>
+			<td><input type="radio" name="pcCodFac" value="{{ i[0] }}"/></td>
             </tr>
          {% endfor %}
       </table>
@@ -94,29 +92,29 @@
          <td><input type="text" maxlength="10" id="pdFecLis" name="pdFecLis" value="{{ sdFecLis|default('') }}" size="10" disabled/></td>
    </tr>
    </table>
-   	        <fieldset style="width:500px">
-      <legend align="left"><font face="calibri" size=3 color=blue>Detalle de Insumos</font></legend>
-      <div id="content-table" style="overflow:scroll; height:400px; width:800px; overflow:auto; border: 1px;">
-      <table border=1 style="font-size:11px">
+   	        <fieldset>
+      <legend>Detalle de Insumos</legend>
+      <div id="content-table" class="erp-table-scroll">
+      <table>
          <tr>
-         <th bgcolor="#F29818"width='20' align="center">Id</th>
-         <th bgcolor="#F29818"width='150' align="center">Codigo Insumo</th>
-         <th bgcolor="#F29818"width='80' align="center">Descripcion</th>
-         <th bgcolor="#F29818"width='100' align="center">Unidad de Medida</th>
-		 <th bgcolor="#F29818"width='100' align="center">Precio</th>
-		 <th bgcolor="#F29818"width='100' align="center">Cantidad</th>
-		 <th bgcolor="#F29818"width='100' align="center">Total</th>
-         <th style="visibility: hidden"></th>
+         <th>Id</th>
+         <th>Codigo Insumo</th>
+         <th>Descripcion</th>
+         <th>Unidad de Medida</th>
+		 <th>Precio</th>
+		 <th>Cantidad</th>
+		 <th>Total</th>
+         <th hidden></th>
          </tr>
          {% for i in saData|default([]) %}
             <tr>
-            <td width="25" align="center"><font style="font-size:10px">{{ loop.index }}</font></td>
-            <td width="50" align="center">{{ i[0] }}</td>
-            <td width="100"align="center">{{ i[1] }}</td>
-            <td width="100"align="center">{{ i[2] }}</td>
-			<td width="100"align="center">{{ i[3] }}</td>
-			<td width="100"align="center">{{ i[4] }}</td>
-			<td width="100"align="center">{{ i[5] }}</td>
+            <td>{{ loop.index }}</td>
+            <td>{{ i[0] }}</td>
+            <td>{{ i[1] }}</td>
+            <td>{{ i[2] }}</td>
+			<td>{{ i[3] }}</td>
+			<td>{{ i[4] }}</td>
+			<td>{{ i[5] }}</td>
 			</tr>
          {% endfor %}
       </table>

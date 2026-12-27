@@ -1,10 +1,9 @@
 <!DOCTYPE html>
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/> 
-<html>
+<html class="erp-ui">
 <head>
     {% include '_favicon.html.twig' %}
-   <link href="/erp/Sixavi.css" media="screen" rel="stylesheet" type="text/css" />
-   <link rel="stylesheet" href="/erp/jquery-ui-1.11.0/jquery-ui.min.css">
+   <link href="/css/base.css" media="screen" rel="stylesheet">
    <script type="text/javascript" src="/erp/jquery-1.10.2.min.js"></script> 
    <script type="text/javascript" src="/erp/jquery-ui-1.11.0/jquery-ui.min.js"></script>
    <script type="text/javascript" src="/erp/Libgen.js"></script>
@@ -22,8 +21,8 @@
    <div class="wrapper">
    <div id="MH">
            <ul>
-                <li style="margin-left: 50px;"><h1>Mantenimiento de Pedidos</h1></li>
-				<li style="float:right;margin-right: 100px;"><a onclick="self.location = 'index.php'"> Cerrar Sesión</a></li>
+                <li><h1>Mantenimiento de Pedidos</h1></li>
+				<li><a onclick="self.location = 'index.php'"> Cerrar Sesión</a></li>
            </ul>
    </div>
    <div id="topnavbar"></div>
@@ -126,26 +125,26 @@
          <td><input type="submit" name="Boton2" value="Nuevo"/></td>
          </tr>
       </table>
-		  <fieldset style="width:500px">
-		  <legend align="left"><font face="calibri" size=3 color=blue>Detalle de Productos</font></legend>
-		  <div id="content-table" style="overflow:scroll; height:400px; width:800px; overflow:auto; border: 1px;">
-		  <table border=1 style="font-size:11px">
+		  <fieldset>
+		  <legend>Detalle de Productos</legend>
+		  <div id="content-table" class="erp-table-scroll">
+		  <table>
 			 <tr>
-			 <th width='20' align="center">Id</th>
-			 <th width='20' align="center">Codigo</th>
-			 <th width='30' align="center">Descripcion</th>
-			 <th width='80' align="center">Precio c/u</th>
-			 <th width='100' align="center">Cantidad</th>
-			 <th width='100' align="center">P.Total</th>
+			 <th>Id</th>
+			 <th>Codigo</th>
+			 <th>Descripcion</th>
+			 <th>Precio c/u</th>
+			 <th>Cantidad</th>
+			 <th>P.Total</th>
 			 </tr>
          {% for i in saDataP|default([]) %}
             <tr>
-            <td width="25" align="center"><font style="font-size:10px">{{ loop.index }}</font></td>
-            <td width="50" align="center">{{ i[0] }}<input type="hidden" name="paDataP[{{ i[0] }}][0]" value="{{ i[0] }}" /></td>
-            <td width="100"align="center">{{ i[1] }}<input type="hidden" name="paDataP[{{ i[0] }}][1]" value="{{ i[1] }}" /></td>
-            <td width="100"align="center">{{ i[2] }}<input type="hidden" name="paDataP[{{ i[0] }}][2]" value="{{ i[2] }}" /></td>
-			<td width="100"align="center"><input type="text" name="paDataP[{{ i[0] }}][3]" value="{{ i[3] }}"/></td>
-			<td width="100"align="center"><input type="text" name="paDataP[{{ i[0] }}][4]" value="{{ i[4] }}" disabled/></td>
+            <td>{{ loop.index }}</td>
+            <td>{{ i[0] }}<input type="hidden" name="paDataP[{{ i[0] }}][0]" value="{{ i[0] }}" /></td>
+            <td>{{ i[1] }}<input type="hidden" name="paDataP[{{ i[0] }}][1]" value="{{ i[1] }}" /></td>
+            <td>{{ i[2] }}<input type="hidden" name="paDataP[{{ i[0] }}][2]" value="{{ i[2] }}" /></td>
+			<td><input type="text" name="paDataP[{{ i[0] }}][3]" value="{{ i[3] }}"/></td>
+			<td><input type="text" name="paDataP[{{ i[0] }}][4]" value="{{ i[4] }}" disabled/></td>
 			</tr>
          {% endfor %}
 		  </table>
@@ -166,18 +165,18 @@
          </tr>
       </table>
 	{% elseif scBehavior|default('') == "2" %}
-         <fieldset style="width:1000px" align="center">
-            <legend><font face="calibri" size=4 color=blue>Archivos Anexos</font></legend>
-            <table border=0 cellspacing="0" cellpadding="0" style="font-size:11px">
+         <fieldset>
+            <legend>Archivos Anexos</legend>
+            <table>
                   <tr>
-                  <td align='center'>
+                  <td>
 				  <a href='{{ scFilRet|default('') }}' target="_blank">FACTURA</a>
                   </tr>
             </table>
          </fieldset>
          <table>
             <tr>
-			    <td><input type="submit" name="Boton0" value="Salir"/></td>>
+			    <td><input type="submit" name="Boton0" value="Salir"/></td>
             </tr>
          </table>
    {% endif %}

@@ -1,11 +1,9 @@
 <!DOCTYPE html>
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
-<html>
+<html class="erp-ui">
 <head>
     {% include '_favicon.html.twig' %}
-   <link href="/erp/Sixavi.css" media="screen" rel="stylesheet" type="text/css" />
-   <link href="/erp/Sixavi.css" media="screen" rel="stylesheet" type="text/css" />
-   <link rel="stylesheet" href="/erp/jquery-ui-1.11.0/jquery-ui.min.css">
+   <link href="/css/base.css" media="screen" rel="stylesheet">
    <script type="text/javascript" src="/erp/jquery-1.10.2.min.js"></script> 
    <script type="text/javascript" src="/erp/jquery-ui-1.11.0/jquery-ui.min.js"></script>
    <script type="text/javascript" src="/erp/Libgen.js"></script>   <script language="JavaScript">
@@ -29,8 +27,8 @@
    <div class="wrapper">
    <div id="MH">
            <ul>
-                <li style="margin-left: 50px;"><h1>Mantenimiento de Proveedores</h1></li>
-				<li style="float:right;margin-right: 100px;"><a onclick="self.location = 'index.php'"> Cerrar Sesión</a></li>
+                <li><h1>Mantenimiento de Proveedores</h1></li>
+				<li><a onclick="self.location = 'index.php'"> Cerrar Sesión</a></li>
            </ul>
    </div>
    <div id="topnavbar"></div>
@@ -38,12 +36,12 @@
    <div id="navcontainer">
    {% if maintenanceMessage is defined and maintenanceMessage is not null and maintenanceMessage|default('') != '' %}<p role="status">{{ maintenanceMessage|default('') }}</p>{% endif %}
    {% if scBehavior|default('') == '0' %}         
-      <div style="overflow:scroll; height:200px; width:800px; overflow:auto; border: 1px">
-      <table border = 2 style = "font-size:11px">
-         <th bgcolor="#F29818"width="100" align="center">RUC</th>
-         <th bgcolor="#F29818"align="center" width="300">Razón Social</th>
-         <th bgcolor="#F29818"align="center">Estado</th>         
-         <th bgcolor="#F29818"align="center"><img src="/erp/Check.jpg" width="25" height="25"></th>         
+      <div class="erp-table-scroll">
+      <table>
+         <th>RUC</th>
+         <th>Razón Social</th>
+         <th>Estado</th>         
+         <th><img src="/erp/Check.jpg" width="24" height="24"></th>         
          {% for i in saData|default([]) %}               
             <tr>
                 <td>{{ i[1] }}</td><td>{{ i[2] }}</td><td>{{ i[3] }}</td>                
@@ -64,12 +62,12 @@
          <tr>
          <td>Nombre/Razón Social:</td>
          {% if flag|default('') == 'nuevo' %}
-         <td><input type="text" name="pcNombre" value="{{ scNombre|default('') }}" size="80"style="text-transform:uppercase;"></td> 
+         <td><input type="text" name="pcNombre" value="{{ scNombre|default('') }}" size="80" class="erp-uppercase"></td> 
          {% else %}      
          <td>{{ scNombre|default('') }}</td> 
 		 <td><input type="hidden" maxlength="70" name="pcNombre" size="70" value="{{ scNombre|default('') }}"/></td>
          {% endif %}
-         <input type="hidden" name="pcCodPrv" value="{{ scCodPrv|default('') }}" size="80"style="text-transform:uppercase;">
+         <input type="hidden" name="pcCodPrv" value="{{ scCodPrv|default('') }}" size="80" class="erp-uppercase">
          </tr><tr>                           
          <td>Tipo de Persona:</td>
          <td>
@@ -111,10 +109,10 @@
          {% endif %}
          </tr><tr>         
          <td>Dirección:</td>
-         <td><input type="text" name="pcDirecc" value="{{ scDirecc|default('') }}" size="80" style="text-transform:uppercase;"></td>                          
+         <td><input type="text" name="pcDirecc" value="{{ scDirecc|default('') }}" size="80" class="erp-uppercase"></td>                          
          </tr><tr>                      
          <td>Otros Datos:</td>                           
-         <td><textarea name="pcTexCon" id="pcTexCon" rows="10" cols="80" style="text-transform:uppercase;"></textarea></td> 
+         <td><textarea name="pcTexCon" id="pcTexCon" rows="10" cols="80" class="erp-uppercase"></textarea></td> 
          </tr><tr>
          <td>Línea de Producción:</td>  
          <td>

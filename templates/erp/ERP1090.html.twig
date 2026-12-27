@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/> 
-<html>
+<html class="erp-ui">
 <head>
     {% include '_favicon.html.twig' %}
-   <link href="/erp/Sixavi.css" media="screen" rel="stylesheet" type="text/css" />
+   <link href="/css/base.css" media="screen" rel="stylesheet">
    <title>TEXTILERIA</title>
    <script src="/erp/Libreria.js" language="JavaScript"></script>
 </head>
@@ -13,8 +13,8 @@
    <div class="wrapper">
    <div id="MH">
            <ul>
-                <li style="margin-left: 50px;"><h1>Mantenimiento de Almacenes</h1></li>
-				<li style="float:right;margin-right: 100px;"><a onclick="self.location = 'index.php'"> Cerrar Sesión</a></li>
+                <li><h1>Mantenimiento de Almacenes</h1></li>
+				<li><a onclick="self.location = 'index.php'"> Cerrar Sesión</a></li>
            </ul>
    </div>
    <div id="topnavbar"></div>
@@ -40,20 +40,20 @@
          <td><input type="submit" name="Boton1" value="Salir" /></td>
       </table>
    {% elseif scBehavior|default('') == "1" %}
-      <table style="font-size:11px">
+      <table>
          <tr>
          <td>Código:</td>
          {% if not scCodAlm|default %}
             <td></td>
          {% else %}
-            <td><font color=blue>{{ scCodAlm|default('') }}</font><input type="hidden" maxlength="6" name="pcCodAlm" value="{{ scCodAlm|default('') }}"/></td>
+            <td><strong>{{ scCodAlm|default('') }}</strong><input type="hidden" maxlength="6" name="pcCodAlm" value="{{ scCodAlm|default('') }}"/></td>
          {% endif %}
          </tr><tr>
          <td>Nombre:</td>
-         <td><input type="text" maxlength="100" name="pcNomAlm" value="{{ scNomAlm|default('') }}" size="60"style="text-transform:uppercase;"/></td>
+         <td><input type="text" maxlength="100" name="pcNomAlm" value="{{ scNomAlm|default('') }}" size="60" class="erp-uppercase"/></td>
          </tr><tr>
          <td>Dirección:</td>
-         <td><input type="text" maxlength="100" name="pcDirec" value="{{ scDirec|default('') }}" size="60"style="text-transform:uppercase;"/></td>
+         <td><input type="text" maxlength="100" name="pcDirec" value="{{ scDirec|default('') }}" size="60" class="erp-uppercase"/></td>
          </tr><tr>
          <td>Estado:</td>
          <td>
@@ -82,13 +82,13 @@
          </tr>
       </table>
    {% elseif scBehavior|default('') == "2" %}
-      <table style="font-size:11px">
+      <table>
          <tr>
          <td>Nombre:</td>
-         <td><input type="text" maxlength="100" name="pcNomAlm" value="{{ scNomAlm|default('') }}" size="60" style="text-transform:uppercase;"/></td>
+         <td><input type="text" maxlength="100" name="pcNomAlm" value="{{ scNomAlm|default('') }}" size="60" class="erp-uppercase"/></td>
          </tr><tr>
          <td>Dirección:</td>
-         <td><input type="text" maxlength="100" name="pcDirec" value="{{ scDirec|default('') }}" size="60" style="text-transform:uppercase;"/></td>
+         <td><input type="text" maxlength="100" name="pcDirec" value="{{ scDirec|default('') }}" size="60" class="erp-uppercase"/></td>
          </tr><tr>
          <td>Estado:</td>
          <td>

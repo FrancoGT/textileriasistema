@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="erp-ui">
 <head>
     {% include '_favicon.html.twig' %}
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>TEXTILERIA</title>
-    <link href="/erp/Sixavi.css" media="screen" rel="stylesheet" type="text/css">
+    <link href="/css/base.css" media="screen" rel="stylesheet">
     <link href="/css/menu.css" rel="stylesheet" type="text/css">
     <script src="/js/ui-feedback.js" defer></script>
     <script src="/js/menu.js" defer></script>
@@ -134,7 +134,13 @@
             <p id="workspace-welcome">Seleccione una opción del menú para comenzar.</p>
             {% include '_dashboard.html.twig' %}
             <p id="workspace-status" role="status" aria-live="polite"></p>
-            <iframe id="erp-workspace" name="erp-workspace" title="Área de trabajo" hidden></iframe>
+            <div class="workspace-stage">
+                <iframe id="erp-workspace" name="erp-workspace" title="Área de trabajo" hidden></iframe>
+                <div id="workspace-loader" class="workspace-loader" aria-hidden="true" hidden>
+                    <div class="workspace-loader-toolbar"><i></i><i></i><i></i></div>
+                    <div class="workspace-loader-rows"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                </div>
+            </div>
         </main>
         </div>
     </div>

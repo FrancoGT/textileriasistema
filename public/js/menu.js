@@ -104,6 +104,7 @@
     const title = document.getElementById('workspace-title');
     const status = document.getElementById('workspace-status');
     const welcome = document.getElementById('workspace-welcome');
+    const loader = document.getElementById('workspace-loader');
     let reports = document.getElementById('workspace-reports');
     const links = [...document.querySelectorAll('.menu-group a'), ...document.querySelectorAll('.user-account-link')];
     const userToggle = document.getElementById('user-toggle');
@@ -136,6 +137,11 @@
         document.addEventListener('focusin', event => { if (!userAccount.contains(event.target)) closeUser(); });
     }
     let finishNavigation = () => {};
+    const setLoading = loading => {
+        loader.hidden = !loading;
+        if (loading) frame.setAttribute('aria-busy', 'true');
+        else frame.removeAttribute('aria-busy');
+    };
     document.querySelectorAll('.menu-group').forEach(group => {
         const summary = group.querySelector('summary');
         const syncExpanded = () => summary.setAttribute('aria-expanded', String(group.open));
@@ -164,7 +170,7 @@
         welcome.hidden = true;
         if (reports) reports.hidden = true;
         frame.hidden = false;
-        frame.setAttribute('aria-busy', 'true');
+        setLoading(true);
         title.textContent = link.textContent.trim();
         status.textContent = 'Cargando…';
         links.forEach(item => item.removeAttribute('aria-current'));
@@ -173,11 +179,12 @@
     }));
     frame.addEventListener('load', () => {
         finishNavigation();
-        frame.removeAttribute('aria-busy');
         status.textContent = '';
         const page = frame.contentDocument;
         if (!page || frame.contentWindow.location.href === 'about:blank') return;
         window.ErpFeedback?.attach(page);
+        // The next document paints before its load event, when the layout is not adapted yet.
+        frame.contentWindow.addEventListener('pagehide', () => setLoading(true));
         page.addEventListener('pointerdown', () => closeUser());
         page.addEventListener('focusin', () => closeUser());
         const path = frame.contentWindow.location.pathname;
@@ -253,7 +260,7 @@
                     table.classList.add('workspace-form');
                 } else {
                     const parent = table.parentElement;
-                    if (['auto', 'scroll'].includes(page.defaultView.getComputedStyle(parent).overflowX)) {
+                    if (parent.matches('.erp-table-scroll')) {
                         parent.classList.add('workspace-table-scroll');
                     } else {
                         const container = page.createElement('div');
@@ -267,4 +274,7 @@
         organizeRecords(page);
         status.textContent = '';
     });
+    // A separate listener also reveals the frame when the adapter returns early or fails.
+    frame.addEventListener('load', () => setLoading(false));
+    window.addEventListener('pageshow', event => { if (event.persisted) setLoading(false); });
 })();

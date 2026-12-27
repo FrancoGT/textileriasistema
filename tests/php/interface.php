@@ -28,6 +28,7 @@ $html = '<html><head><title>ERP-X</title></head><body>Insumos</body></html>';
 $headers = ['Content-Type' => 'text/html; charset=UTF-8'];
 $styled = $render(new Response($html, 200, $headers));
 $check(str_contains($styled, '/css/ui-feedback.css'));
+$check(str_contains($styled, '/css/print.css'));
 $check(str_contains($styled, '/js/ui-feedback.js'));
 $check(str_contains($styled, 'name="viewport"'));
 $existing = str_replace('</head>', '<meta name="viewport" content="width=device-width"><script src="/js/ui-feedback.js" defer></script></head>', $html);

@@ -15,10 +15,10 @@ test('menu button has an accessible icon and follows every existing close action
         setAttribute: (name, value) => { attributes[`${id}:${name}`] = value; },
         removeAttribute() {}, textContent: 'Module'
     });
-    const elements = Object.fromEntries(['erp-workspace', 'menu-toggle', 'workspace-title', 'workspace-status', 'workspace-welcome'].map(id => [id, element(id)]));
+    const elements = Object.fromEntries(['erp-workspace', 'menu-toggle', 'workspace-title', 'workspace-status', 'workspace-welcome', 'workspace-loader'].map(id => [id, element(id)]));
     const link = element('link');
     vm.runInNewContext(readFileSync('public/js/menu.js', 'utf8'), {
-        window: {},
+        window: { addEventListener() {} },
         document: {
             getElementById: id => elements[id], querySelectorAll: selector => selector === '.menu-group a' ? [link] : [],
             addEventListener: (name, handler) => { handlers[name] = handler; },

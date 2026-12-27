@@ -1,10 +1,9 @@
 <!DOCTYPE html>
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
-<html>
+<html class="erp-ui">
 <head>
     {% include '_favicon.html.twig' %}
-   <link href="/erp/Sixavi.css" media="screen" rel="stylesheet" type="text/css" />
-   <link rel="stylesheet" href="/erp/jquery-ui-1.11.0/jquery-ui.min.css">
+   <link href="/css/base.css" media="screen" rel="stylesheet">
    <script type="text/javascript" src="/erp/jquery-1.10.2.min.js"></script> 
    <script type="text/javascript" src="/erp/jquery-ui-1.11.0/jquery-ui.min.js"></script>
    <script type="text/javascript" src="/erp/Libgen.js"></script>
@@ -21,8 +20,8 @@
    <div class="wrapper">
    <div id="MH">
            <ul>
-                <li style="margin-left: 50px;"><h1>Mantenimiento de Clientes</h1></li>
-				<li style="float:right;margin-right: 100px;"><a onclick="self.location = 'index.php'"> Cerrar Sesión</a></li>
+                <li><h1>Mantenimiento de Clientes</h1></li>
+				<li><a onclick="self.location = 'index.php'"> Cerrar Sesión</a></li>
            </ul>
    </div>
    <div id="topnavbar"></div>
@@ -50,7 +49,7 @@
        <table>
          <tr>
          <td>Nombre/Razón Social:</td>
-         <td><input type="text" maxlength="70" name="pcNombre" size="70" value="{{ scNombre|default('') }}" style="text-transform:uppercase;"/></td>
+         <td><input type="text" maxlength="70" name="pcNombre" size="70" value="{{ scNombre|default('') }}" class="erp-uppercase"/></td>
          </tr>
 		 
 		 {% if scTipo|default('') == 'A' %}
@@ -75,7 +74,7 @@
          </td>
          </tr><tr>
          <td>Dirección:</td>
-         <td><input type="text" maxlength="70" name="pcDirec" size="51" value="{{ scDirec|default('') }}" style="text-transform:uppercase;"/></td>
+         <td><input type="text" maxlength="70" name="pcDirec" size="51" value="{{ scDirec|default('') }}" class="erp-uppercase"/></td>
          </tr>
 		 
 		 <tr>
@@ -100,7 +99,7 @@
 		 {% else %}
 		 <tr>
          <td>SIGLAS:</td>
-         <td><input type="text" maxlength="4" name="pcSiglas" size="11" value="{{ scSiglas|default('') }}" style="text-transform:uppercase;"/></td>
+         <td><input type="text" maxlength="4" name="pcSiglas" size="11" value="{{ scSiglas|default('') }}" class="erp-uppercase"/></td>
          </tr>
 		 {% endif %}
 		 <tr>
@@ -125,10 +124,10 @@
       <table>
          <tr>
          <td>Código:</td>
-         <td><input type="text" maxlength="6" name="pcCodEmp" value="" style="text-transform:uppercase;"/></td>
+         <td><input type="text" maxlength="6" name="pcCodEmp" value="" class="erp-uppercase"/></td>
          </tr><tr>
          <td>Descripción:</td>
-         <td><input type="text" maxlength="70" name="pcDescri" size="70" value="" style="text-transform:uppercase;"/></td>
+         <td><input type="text" maxlength="70" name="pcDescri" size="70" value="" class="erp-uppercase"/></td>
          </tr><tr>
          <td>Estado:</td>
          <td>
@@ -208,7 +207,7 @@
        <table>
 	     <tr>
          <td>Código:</td>
-            <td><font color=blue>{{ scCodCli|default('') }}</font><input type="hidden" maxlength="6" name="pcCodCli" value="{{ scCodCli|default('') }}"/></td>
+            <td><strong>{{ scCodCli|default('') }}</strong><input type="hidden" maxlength="6" name="pcCodCli" value="{{ scCodCli|default('') }}"/></td>
          </tr>
          <tr>
          <td>Nombre/Razón Social:</td>
@@ -242,7 +241,7 @@
 		 
 		 <tr>
          <td>Dirección:</td>
-         <td><input type="text" maxlength="70" name="pcDirec" size="51" value="{{ scDirec|default('') }}" style="text-transform:uppercase;"/></td>
+         <td><input type="text" maxlength="70" name="pcDirec" size="51" value="{{ scDirec|default('') }}" class="erp-uppercase"/></td>
          </tr>
 		 
 		 <tr>
@@ -267,7 +266,7 @@
 	 {% else %}
 	 <tr>
          <td>SIGLAS:</td>
-         <td><input type="text" maxlength="4" name="pcSiglas" size="11" value="{{ scSiglas|default('') }}" style="text-transform:uppercase;"/></td>
+         <td><input type="text" maxlength="4" name="pcSiglas" size="11" value="{{ scSiglas|default('') }}" class="erp-uppercase"/></td>
          </tr>
 	 {% endif %}
 	 <tr>

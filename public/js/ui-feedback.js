@@ -4,7 +4,6 @@
     function attach(page) {
         if (page.__erpFeedbackController) return page.__erpFeedbackController;
         const view = page.defaultView;
-        page.documentElement.classList.add('erp-ui');
         const normalize = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
         const buttonSelector = 'input[type=submit], input[type=button], button';
         const decorateButton = control => {
@@ -12,13 +11,13 @@
             const action = normalize(control.value || control.textContent);
             if (/^(nuevo|nueva|grabar|guardar|registrar|confirmar|aceptar|aplicar|generar|iniciar sesion)$/.test(action)) control.classList.add('erp-primary');
             if (/^(eliminar|borrar|anular)$/.test(action)) control.classList.add('erp-danger');
-            const icons = { nuevo: '-16px -128px', nueva: '-16px -128px', editar: '-64px -112px', eliminar: '-176px -96px', buscar: '-160px -112px', grabar: '-96px -112px', guardar: '-96px -112px', descargar: '-224px -48px' };
+            const icons = { nuevo: 'add', nueva: 'add', editar: 'edit', eliminar: 'delete', buscar: 'search', grabar: 'save', guardar: 'save', descargar: 'download' };
             if (icons[action] && !control.closest('.erp-action-with-icon')) {
                 const wrapper = page.createElement('span');
                 wrapper.className = 'erp-action-with-icon';
                 const icon = page.createElement('span');
                 icon.className = 'erp-action-icon';
-                icon.style.backgroundPosition = icons[action];
+                icon.dataset.icon = icons[action];
                 icon.setAttribute('aria-hidden', 'true');
                 control.before(wrapper);
                 wrapper.append(icon, control);
@@ -48,9 +47,6 @@
             const controls = [...table.querySelectorAll('input:not([type=hidden]), button, select, textarea')];
             if (table.querySelector('th')) {
                 table.classList.add('erp-data-table');
-                table.querySelectorAll('th, td').forEach(cell => {
-                    if (cell.style.visibility === 'hidden') cell.classList.add('erp-hidden-column');
-                });
                 const headings = [...(table.rows[0]?.cells || [])];
                 headings.forEach((heading, column) => {
                     if (heading.tagName === 'TH' && !heading.hasAttribute('scope')) heading.setAttribute('scope', 'col');
@@ -66,9 +62,7 @@
                         [...table.rows].forEach(row => row.cells[column]?.classList.add('erp-number'));
                     }
                 });
-                const parent = table.parentElement;
-                if (['auto', 'scroll'].includes(view.getComputedStyle(parent).overflowX)) parent.classList.add('erp-table-scroll');
-                else {
+                if (!table.parentElement.matches('.erp-table-scroll')) {
                     const scroll = page.createElement('div');
                     scroll.className = 'erp-table-scroll';
                     table.before(scroll);

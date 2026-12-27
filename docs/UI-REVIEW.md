@@ -37,12 +37,22 @@ control sizing, fixed headers, links, fieldsets and mobile containment.
 - `ui-feedback.css` defines buttons, fields, form spacing, numeric columns,
   separators, notices, dialog surfaces and responsive action rows.
 - `ui-feedback.js` decorates existing controls without replacing submit inputs.
-  The decoration keeps button names and values in the request payload. Icons reuse
-  the installed jQuery UI sprite. Selection controls receive accessible names.
+  The decoration keeps button names and values in the request payload. Icons are
+  SVG masks in `ui-feedback.css`. Selection controls receive accessible names.
 - The existing menu adapter retains its search, pagination and selection behavior.
   Table scroll regions can receive keyboard focus.
 
-Visual rules use screen media so printed reports retain their existing formatting.
+- `base.css` holds the element defaults, the page header and the datepicker. It
+  replaces `Sixavi.css` and the jQuery UI theme, which were deleted.
+- The templates set the `erp-ui` class on the `html` element, so the shared
+  styles apply from the first paint.
+- `menu.js` covers the workspace with a skeleton until the module has loaded and
+  its layout is adapted. The notice, the top bar and the busy buttons have their
+  own animations. With reduced motion, the skeleton and the top bar only fade, and
+  the other animations stop.
+
+Visual rules use screen media. `print.css` draws the table borders on paper, because
+the templates no longer have `border` attributes.
 Native alert and confirmation dialogs remain controlled by the browser.
 
 ## Verification
@@ -72,6 +82,11 @@ Client-side search is tested. Full pagination across multiple real data pages
 also remains an acceptance check.
 
 ## Table container widths
+
+The templates no longer contain `font` elements, inline styles or presentational
+attributes. Scroll containers use the `erp-table-scroll` class, metadata cells use
+the `hidden` attribute and uppercase fields use the `erp-uppercase` class. The rest
+of this section describes the measurements made before that cleanup.
 
 Table fieldsets in ERP5010, ERP1091, ERP1070, ERP1080, ERP2010, ERP3000 and
 ERP7010 use fixed widths in the templates. In the invoice detail fixture, Chrome

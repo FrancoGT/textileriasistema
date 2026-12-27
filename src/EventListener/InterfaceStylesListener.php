@@ -24,7 +24,7 @@ final class InterfaceStylesListener
             return;
         }
 
-        $assets = '<link rel="stylesheet" href="/css/ui-feedback.css" media="screen">';
+        $assets = '<link rel="stylesheet" href="/css/ui-feedback.css" media="screen"><link rel="stylesheet" href="/css/print.css" media="print">';
         if (!str_contains($html, '/js/ui-feedback.js')) {
             $assets .= '<script src="/js/ui-feedback.js" defer></script>';
         }
